@@ -12,6 +12,7 @@ export type PaletteId = "trust-blue" | "innovation-purple" | "eco-green" | "high
 
 interface WaveHeroProps {
   palette?: PaletteId;
+  onStart?: () => void;
 }
 
 /**
@@ -135,7 +136,7 @@ function DataParticle({ springX, springY, index }: { springX: MotionValue<number
  * - 디자인 컨셉: 고밀도 Parallax + 사운드 반응형 타이포그래피 + 동적 메쉬
  * - 특징: 글자가 살아 움직이며 지원자의 '목소리'를 시각화하는 감성적 기술 구현
  */
-export function WaveHero({ palette = "minimal-gray" }: WaveHeroProps) {
+export function WaveHero({ palette = "minimal-gray", onStart }: WaveHeroProps) {
   const [mounted, setMounted] = useState(false);
   
   const mouseX = useMotionValue(0);
@@ -214,15 +215,22 @@ export function WaveHero({ palette = "minimal-gray" }: WaveHeroProps) {
       </div>
 
       <div className="relative z-10 max-w-5xl mx-auto px-6 text-center space-y-16">
-        {/* 마이크 아이콘 */}
+        {/* 마이크 아이콘 (클릭 시 시작) */}
         <motion.div
           whileHover={{ scale: 1.1, rotate: [0, -3, 3, 0] }}
           whileTap={{ scale: 0.95 }}
+          onClick={onStart}
           className={cn("mx-auto w-28 h-28 rounded-full flex items-center justify-center shadow-2xl cursor-pointer group transition-all duration-500 relative", paletteStyles.button)}
         >
           <Mic className={cn("transition-transform group-hover:scale-110", palette === 'high-contrast' || palette === 'minimal-gray' ? 'text-current' : 'text-white')} size={44} />
+          <div className="absolute -bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap">
+            <span className={cn("text-[10px] font-black uppercase tracking-[0.4em] animate-pulse opacity-60", paletteStyles.subText)}>
+              Click to Start
+            </span>
+          </div>
           <div className="absolute inset-0 rounded-full border border-zinc-400/20 animate-[ping_4s_infinite] opacity-30" />
         </motion.div>
+
 
         {/* 4단계: 사운드 반응형 타이포그래피 영역 */}
         <div className="space-y-8 relative">

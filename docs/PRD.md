@@ -59,15 +59,13 @@
 
 ## 4 기술 스택 및 시스템 아키텍처
 
-
-| 구분                   | 기술 스택                            | 비고                               |
-| -------------------- | -------------------------------- | -------------------------------- |
-| **Framework**        | **Next.js 15+ (App Router)**     | SSR/CSR 하이브리드 활용 및 빠른 라우팅        |
+| 구분                 | 기술 스택                        | 비고                                        |
+| -------------------- | -------------------------------- | ------------------------------------------- |
+| **Framework**        | **Next.js 15+ (App Router)**     | SSR/CSR 하이브리드 활용 및 빠른 라우팅      |
 | **Styling**          | **Tailwind CSS + shadcn/ui**     | 갤럭시 키패드 및 팝업 UI 구현               |
-| **AI Engine**        | **Gemini 3.1 Flash-Live**        | Audio-to-Audio 멀티모달 처리 및 실시간 STT |
-| **State Management** | **React Context / LocalStorage** | 면접 진행 상태 및 로그 데이터 저장             |
-| **Data Pipeline**    | **Webhook (Make.com)**           | 외부 DB(Airtable) 혹은 이메일 전송용 브릿지   |
-
+| **AI Engine**        | **Gemini 3.1 Flash-Live**        | Audio-to-Audio 멀티모달 처리 및 실시간 STT  |
+| **State Management** | **React Context / LocalStorage** | 면접 진행 상태 및 로그 데이터 저장          |
+| **Data Pipeline**    | **Webhook (Make.com)**           | 외부 DB(Airtable) 혹은 이메일 전송용 브릿지 |
 
 > **전문 용어 설명**:
 >
@@ -106,17 +104,15 @@
 
 ### **6.1 Color Palette (색상 체계)**
 
-
-| 용도                  | Light Mode (HEX/Tailwind)  | Dark Mode (HEX/Tailwind)   | 비고                      |
-| ------------------- | -------------------------- | -------------------------- | ----------------------- |
-| **Background**      | `#fafafa` (`zinc-50`)      | `#09090b` (`zinc-950`)     | 전체 화면의 기초 배경색           |
-| **Surface (Glass)** | `white/10` + `blur-md`     | `white/5` + `blur-lg`      | 파동, 카드, 팝업 등 레이어 요소     |
-| **Primary Text**    | `#18181b` (`zinc-900`)     | `#f4f4f5` (`zinc-100`)     | 헤드라인 및 주요 정보            |
-| **Secondary Text**  | `#71717a` (`zinc-500`)     | `#a1a1aa` (`zinc-400`)     | 설명 문구 및 부연 정보           |
+| 용도                | Light Mode (HEX/Tailwind)  | Dark Mode (HEX/Tailwind)   | 비고                                    |
+| ------------------- | -------------------------- | -------------------------- | --------------------------------------- |
+| **Background**      | `#fafafa` (`zinc-50`)      | `#09090b` (`zinc-950`)     | 전체 화면의 기초 배경색                 |
+| **Surface (Glass)** | `white/10` + `blur-md`     | `white/5` + `blur-lg`      | 파동, 카드, 팝업 등 레이어 요소         |
+| **Primary Text**    | `#18181b` (`zinc-900`)     | `#f4f4f5` (`zinc-100`)     | 헤드라인 및 주요 정보                   |
+| **Secondary Text**  | `#71717a` (`zinc-500`)     | `#a1a1aa` (`zinc-400`)     | 설명 문구 및 부연 정보                  |
 | **Accent (Italic)** | `#18181b` (Opacity 30-40%) | `#f4f4f5` (Opacity 30-40%) | 시각적 리듬을 위한 강조색 (무채색 유지) |
-| **Border / Line**   | `zinc-300/40`              | `zinc-700/40`              | 구분선 및 요소의 테두리           |
-| **Button (Main)**   | `zinc-900` / `white` text  | `zinc-100` / `black` text  | 강력한 대비를 통한 CTA 강조       |
-
+| **Border / Line**   | `zinc-300/40`              | `zinc-700/40`              | 구분선 및 요소의 테두리                 |
+| **Button (Main)**   | `zinc-900` / `white` text  | `zinc-100` / `black` text  | 강력한 대비를 통한 CTA 강조             |
 
 ### **6.2 Typography (타이포그래피)**
 
@@ -128,28 +124,42 @@
 ### **6.3 Interaction & Animation (인터랙션 원칙)**
 
 1. **Parallax (원근감)**:
-  - 레이어의 깊이에 따라 이동 계수를 차등 적용 (`index * 150px`).
-  - 마우스 움직임에 즉각적이지 않고 부드럽게 따라오는 **Spring Physics** (`damping: 25`, `stiffness: 80`) 적용.
-2. **Space Response (공간 반응)**:
-  - 마우스 위치에 따라 배경의 **Mesh Gradient** 광원이 이동하여 공간의 입체감 부여.
-  - 모든 인터랙티브 요소는 호버 시 `scale: 1.1` 내외의 확대 피드백 제공.
-3. **Glassmorphism (유리 질감)**:
-  - 모든 부유 요소는 `backdrop-blur`와 은은한 `border`를 가져야 함.
-  - 그림자는 깊이감 있는 `shadow-2xl`을 사용하여 배경과 분리.
+
+- 레이어의 깊이에 따라 이동 계수를 차등 적용 (`index * 150px`).
+- 마우스 움직임에 즉각적이지 않고 부드럽게 따라오는 **Spring Physics** (`damping: 25`, `stiffness: 80`) 적용.
+
+1. **Space Response (공간 반응)**:
+
+- 마우스 위치에 따라 배경의 **Mesh Gradient** 광원이 이동하여 공간의 입체감 부여.
+- 모든 인터랙티브 요소는 호버 시 `scale: 1.1` 내외의 확대 피드백 제공.
+
+1. Glassmorphism (유리 질감):
+
+- 모든 부유 요소는 `backdrop-blur`와 은은한 `border`를 가져야 함.
+- 그림자는 깊이감 있는 `shadow-2xl`을 사용하여 배경과 분리.
+
+### **6.4 Component Pattern (컴포넌트 패턴 표준)**
+
+- **Input Field Standard**: 
+  - **Structure**: `[Icon] + [Value/Placeholder]` 구조의 가로형 레이아웃.
+  - **Surface**: `bg-zinc-100/50` (Light) / `bg-zinc-800/50` (Dark) 기반의 반투명 유리 질감.
+  - **Border**: `border border-zinc-200/50` (Light) / `border-zinc-700/50` (Dark).
+  - **Typography**: 입력값은 `font-bold` 또는 `font-black`을 사용하고, 자간(tracking)을 넓게 설정하여 하이테크한 인상 부여.
+- **Buttons**: 강력한 대비(`zinc-900` vs `zinc-100`)와 가이드된 그림자(`shadow-[0_20px_50px_rgba(0,0,0,0.1)]`)를 필수 적용.
+- **Data Visualizer**: 'Minimal Gray' 톤에 맞춰 무채색 파동(`zinc-400/30`)을 표준으로 사용.
 
 ---
 
 ## 7 데이터 스키마 및 워크플로우 (Make & Airtable)
 
+
 ### **7.1 Airtable 테이블 설계**
 
-
-| 테이블명         | 주요 필드 (Field)                                    | 속성 (Type)                   | 용도                 |
-| ------------ | ------------------------------------------------ | --------------------------- | ------------------ |
-| **Users**    | User ID, Name, Email, Role, Seniority            | ID, Text, Email, Select     | 지원자 기본 정보 관리       |
-| **Results**  | Result ID, User ID (Link), Transcript, Score     | ID, Link, Long Text, Number | 면접 스크립트 및 AI 평가 저장 |
+| 테이블명     | 주요 필드 (Field)                                | 속성 (Type)                 | 용도                             |
+| ------------ | ------------------------------------------------ | --------------------------- | -------------------------------- |
+| **Users**    | User ID, Name, Email, Role, Seniority            | ID, Text, Email, Select     | 지원자 기본 정보 관리            |
+| **Results**  | Result ID, User ID (Link), Transcript, Score     | ID, Link, Long Text, Number | 면접 스크립트 및 AI 평가 저장    |
 | **Feedback** | Feedback ID, Result ID (Link), Accuracy, Comment | ID, Link, Rating, Long Text | 시스템 개선을 위한 사용자 피드백 |
-
 
 ### **7.2 보안 및 연동 요구사항**
 
@@ -215,4 +225,3 @@
 - 전체 디자인 시스템(Minimal Gray) 일관성 점검
 - 다양한 브라우저 호환성 테스트 (Safari iOS 접두사 처리 등)
 - STT 인식률 및 AI 페르소나 일관성 최종 검증
-
