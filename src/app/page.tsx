@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { WaveHero, PaletteId } from "@/components/hero/wave-hero";
 import { EntryScreen } from "@/components/entry/entry-screen";
+import { PrepScreen } from "@/components/prep/prep-screen";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -10,10 +11,10 @@ import { AnimatePresence, motion } from "framer-motion";
 type Step = "hero" | "entry" | "prep" | "interview" | "result";
 
 /**
- * 2단계: 정보 입력 및 온보딩 (Entry Screen) 시작
+ * AI 면접 프로그램 메인 컨테이너
  * 
- * - 기능: 히어로 섹션에서 '시작하기' 클릭 시 정보 입력 단계로 전환
- * - 목적: 사용자 기본 정보 수집 및 온보딩 경험 제공
+ * - 기능: 전체 단계를 관리하는 상태 머신 (hero -> entry -> prep -> interview -> result)
+ * - 디자인: 'Minimal Gray' 기반의 일관된 테마 적용
  */
 export default function Home() {
   const [step, setStep] = useState<Step>("hero");
@@ -27,6 +28,18 @@ export default function Home() {
     { id: "high-contrast", label: "High Contrast", color: "bg-lime-400", description: "강렬한 네온과 블랙의 조화" },
     { id: "minimal-gray", label: "Minimal Gray", color: "bg-zinc-500", description: "세련된 무채색의 중립적 스타일" },
   ] as const;
+
+  // 단계별 Phase 번호 계산
+  const getPhaseNumber = (currentStep: Step) => {
+    switch (currentStep) {
+      case "hero": return 1;
+      case "entry": return 2;
+      case "prep": return 3;
+      case "interview": return 4;
+      case "result": return 5;
+      default: return 1;
+    }
+  };
 
   return (
     <div className="relative min-h-screen bg-zinc-50 dark:bg-zinc-950 transition-colors duration-700">
@@ -71,33 +84,70 @@ export default function Home() {
       </AnimatePresence>
 
       {/* 메인 단계 렌더링 */}
-      <main className="relative overflow-hidden">
+      <main className="relative overflow-hidden min-h-screen flex items-center justify-center">
         <AnimatePresence mode="wait">
-          {step === "hero" ? (
+          {step === "hero" && (
             <motion.div
               key="hero"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.5 }}
+              className="w-full"
             >
               <WaveHero 
                 palette={currentPalette} 
                 onStart={() => setStep("entry")}
               />
             </motion.div>
-          ) : (
+          )}
+
+          {step === "entry" && (
             <motion.div
               key="entry"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.05 }}
               transition={{ duration: 0.5 }}
+              className="w-full"
             >
               <EntryScreen 
                 onNext={() => setStep("prep")} 
                 onBack={() => setStep("hero")}
               />
+            </motion.div>
+          )}
+
+          {step === "prep" && (
+            <motion.div
+              key="prep"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.05 }}
+              transition={{ duration: 0.5 }}
+              className="w-full p-6"
+            >
+              <PrepScreen 
+                onStart={() => setStep("interview")} 
+              />
+            </motion.div>
+          )}
+
+          {step === "interview" && (
+            <motion.div
+              key="interview"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-center space-y-4"
+            >
+              <h2 className="text-4xl font-black tracking-tighter">면접 진행 중...</h2>
+              <p className="text-zinc-500 font-bold uppercase tracking-widest text-xs">Core Engine Implementing</p>
+              <button 
+                onClick={() => setStep("hero")}
+                className="px-6 py-2 bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-black rounded-lg"
+              >
+                처음으로
+              </button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -108,7 +158,7 @@ export default function Home() {
         <div className="flex flex-col gap-1">
           <div className="flex items-center space-x-2 text-[10px] font-mono text-zinc-400">
             <span className="bg-zinc-200 dark:bg-zinc-800 px-1.5 py-0.5 rounded text-zinc-600 dark:text-zinc-400 uppercase tracking-widest">{step}</span>
-            <span className="font-bold text-zinc-500 uppercase">Phase {step === 'hero' ? '1' : '2'}</span>
+            <span className="font-bold text-zinc-500 uppercase tracking-widest">Phase {getPhaseNumber(step)}</span>
           </div>
         </div>
       </footer>

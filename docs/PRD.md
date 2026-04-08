@@ -140,7 +140,7 @@
 
 ### **6.4 Component Pattern (컴포넌트 패턴 표준)**
 
-- **Input Field Standard**: 
+- **Input Field Standard**
   - **Structure**: `[Icon] + [Value/Placeholder]` 구조의 가로형 레이아웃.
   - **Surface**: `bg-zinc-100/50` (Light) / `bg-zinc-800/50` (Dark) 기반의 반투명 유리 질감.
   - **Border**: `border border-zinc-200/50` (Light) / `border-zinc-700/50` (Dark).
@@ -151,7 +151,6 @@
 ---
 
 ## 7 데이터 스키마 및 워크플로우 (Make & Airtable)
-
 
 ### **7.1 Airtable 테이블 설계**
 
