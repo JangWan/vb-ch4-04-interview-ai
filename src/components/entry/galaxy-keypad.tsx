@@ -1,8 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Delete } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "tailwind-variants";
 
 interface GalaxyKeypadProps {
   onNumberClick: (num: string) => void;

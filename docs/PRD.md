@@ -37,15 +37,19 @@
 
 ### **3.3 AI 면접 단계 (Main Interview)**
 
-- **기능**: Gemini Live API를 통한 실시간 인터랙션.
+- **기능**: Gemini Live API를 통한 실시간 인터랙션 및 대화 로그 시각화.
+- **UI 레이아웃 (채팅형 피드)**:
+  - **면접관 (Left)**: 왼쪽 정렬. "면접관" 타이틀, 오디오 재생 바, 질문 텍스트 수록.
+  - **면접자 (Right)**: 오른쪽 정렬. "면접자" 타이틀, 오디오 재생 바, 답변 텍스트 수록.
+  - **구분선**: 각 대화 쌍 사이에 은은한 `zinc-200` 선을 배치하여 가독성 확보.
+- **하단 고정 컨트롤 영역 (Control Bar)**:
+  - 화면 하단에 고정된 넓은 영역 (`bg-white/80` + `backdrop-blur`).
+  - **녹음 버튼**: 중앙 배치. 상태에 따라 디자인 변경 (답변 시작/완료).
+  - **녹음 진행 상태**: 버튼 주변 혹은 상단에 실시간 Waveform 및 STT 텍스트 노출.
 - **동작 로직**:
-  - **상태 1 (AI Speaking)**: 녹음 버튼 `disabled` (비활성화). AI 캐릭터 애니메이션 혹은 보이스 아이콘 작동.
-  - **상태 2 (User Listening)**: AI 질문 종료 시 버튼 `enabled` (활성화). 사용자가 클릭 시 녹음 시작.
-  - **상태 3 (User Speaking)**:
-    - **Visualizer**: 오디오 스트림의 `AnalyserNode`를 활용한 실시간 **Waveform** 출력.
-    - **STT Feedback**: Gemini Live가 실시간으로 반환하는 `transcription` 데이터를 버튼 하단에 텍스트로 노출.
-- **UI 요소**:
-  - **녹음 버튼**: '녹음 중'일 때는 빨간색 원형 아이콘이 깜빡이는 형태, '중지'일 때는 일반 마이크 아이콘으로 구분.
+  - **상태 1 (AI Speaking)**: 녹음 버튼 비활성화. 면접관 영역에 실시간 텍스트 스트리밍.
+  - **상태 2 (User Listening)**: AI 질문 종료 시 버튼 활성화 ('답변 시작'으로 텍스트 변경).
+  - **상태 3 (User Speaking)**: 버튼 클릭 시 녹음 시작 ('답변 완료'로 텍스트 변경). 실시간 Waveform 작동.
 
 ### **3.4 종료 및 데이터 처리 (Final Step)**
 
@@ -203,15 +207,19 @@
 
 ### **4단계: AI 면접 코어 엔진 (Gemini Live)**
 
-- WebSocket(WSS) 기반 Gemini Live API 연결 모듈 개발
-- 실시간 오디오 캡처 및 청크(Chunk) 전송 로직 (`AudioStreamer`)
+- Gemini Live API 연결 모듈 개발
 - AI 답변 오디오 재생 및 실시간 텍스트 트랜스크립션 수신
 
 ### **5단계: 실시간 면접 UX (Interview Scene)**
 
-- 사운드 주파수 기반 실시간 Waveform 비주얼라이저 (`Canvas`)
-- AI 상태 표시기 (Speaking / Listening / Analyzing)
-- 실시간 STT 결과 노출 및 '녹음 중' 애니메이션
+- **Gemini Live API 연동 및 초기화**
+  - `gemini-3.1-flash-live-preview` 모델 사용
+- **턴제 대화 인터랙션 구현**
+  - **AI Speaking**: AI 질문 시 사용자 입력 차단 및 시각적 애니메이션 노출.
+  - **Real-time STT Feedback**: 모델로부터 수신한 `transcription` 데이터를 실시간으로 화면에 텍스트로 표시.
+- **시각적 및 데이터 로직**
+  - **Audio Visualizer**: `Canvas API`를 이용해 마이크 입력 주파수를 실시간 Waveform으로 출력.
+  - **Session Logger**: 모든 대화 쌍(Q&A)을 실시간으로 `localStorage`에 백업.
 
 ### **6단계: 데이터 저장 및 자동화 (Pipeline)**
 
@@ -224,3 +232,13 @@
 - 전체 디자인 시스템(Minimal Gray) 일관성 점검
 - 다양한 브라우저 호환성 테스트 (Safari iOS 접두사 처리 등)
 - STT 인식률 및 AI 페르소나 일관성 최종 검증
+
+## 10. package 변경
+
+1. framer-motion → [motion](https://www.npmjs.com/package/motion)으로 변경
+1. clsx & tailwind-merge → [tailwind-variants](https://www.npmjs.com/package/tailwind-variants)로 변경
+
+## 11. DB를 Drizzle 관리로 관리
+
+1. 개발환경: [drizzle-kit](https://www.npmjs.com/package/drizzle-kit)
+1. 배포환경: [drizzle-orm](https://www.npmjs.com/package/drizzle-orm)

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Mic, MicOff, CheckCircle2, AlertCircle } from "lucide-react";
 
 interface DeviceCheckProps {

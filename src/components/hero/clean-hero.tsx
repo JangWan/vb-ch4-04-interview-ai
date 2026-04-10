@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 /**
  * [레퍼런스 3] Clean Professional (애플 스타일)

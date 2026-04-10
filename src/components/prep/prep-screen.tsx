@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { DeviceCheck } from './device-check';
 import { PrepGuide } from './prep-guide';
 import { ArrowRight } from 'lucide-react';

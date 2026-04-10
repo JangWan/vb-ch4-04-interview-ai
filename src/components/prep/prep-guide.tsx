@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "tailwind-variants";
 
 interface PrepGuideProps {
   onAllChecked: (checked: boolean) => void;
