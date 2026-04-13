@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useRef, useState, useEffect } from "react";
-import { GoogleGenAI, Modality, type LiveServerMessage, type LiveConnectConfig } from "@google/genai";
+import {
+  GoogleGenAI,
+  Modality,
+  type LiveServerMessage,
+  type LiveConnectConfig,
+} from "@google/genai";
 import { AudioStreamer, AudioPlayer } from "@/lib/audio";
 import { type ChatMessage } from "@/types";
 
@@ -36,12 +41,15 @@ export function useGeminiLive() {
       const textToCommit = activeUserTextRef.current.trim();
       activeUserTextRef.current = "";
       setActiveUserText("");
-      setTranscript(prev => {
+      setTranscript((prev) => {
         const last = prev[prev.length - 1];
-        if (last && last.role === 'user') {
-          return [...prev.slice(0, -1), { role: 'user', text: last.text + '\n' + textToCommit }];
+        if (last && last.role === "user") {
+          return [
+            ...prev.slice(0, -1),
+            { role: "user", text: last.text + "\n" + textToCommit },
+          ];
         }
-        return [...prev, { role: 'user', text: textToCommit }];
+        return [...prev, { role: "user", text: textToCommit }];
       });
     }
   };
@@ -51,12 +59,15 @@ export function useGeminiLive() {
       const textToCommit = activeAiTextRef.current.trim() + appendStr;
       activeAiTextRef.current = "";
       setActiveAiText("");
-      setTranscript(prev => {
+      setTranscript((prev) => {
         const last = prev[prev.length - 1];
-        if (last && last.role === 'ai') {
-          return [...prev.slice(0, -1), { role: 'ai', text: last.text + '\n' + textToCommit }];
+        if (last && last.role === "ai") {
+          return [
+            ...prev.slice(0, -1),
+            { role: "ai", text: last.text + "\n" + textToCommit },
+          ];
         }
-        return [...prev, { role: 'ai', text: textToCommit }];
+        return [...prev, { role: "ai", text: textToCommit }];
       });
     }
   };
@@ -89,19 +100,19 @@ export function useGeminiLive() {
       setActiveAiText("");
       setActiveUserText("");
       setIsAiSpeaking(false);
-      
+
       activeAiTextRef.current = "";
       activeUserTextRef.current = "";
       isAiSpeakingRef.current = false;
 
       const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
       const ai = new GoogleGenAI({ apiKey: apiKey! });
-      
+
       playerRef.current = new AudioPlayer();
       playerRef.current.init();
 
       const sessionPromise = ai.live.connect({
-        model: 'gemini-3.1-flash-live-preview',
+        model: "gemini-3.1-flash-live-preview",
         callbacks: {
           onopen: () => {
             setIsConnected(true);
@@ -111,15 +122,21 @@ export function useGeminiLive() {
               session.sendRealtimeInput({ text: "면접을 시작하세요." });
             });
 
-            streamerRef.current = new AudioStreamer((base64Data) => {
-              sessionPromise.then((session) => {
-                if (base64Data) {
-                  session.sendRealtimeInput({
-                    audio: { data: base64Data, mimeType: 'audio/pcm;rate=16000' }
-                  });
-                }
-              });
-            }, (vol) => setVolume(vol));
+            streamerRef.current = new AudioStreamer(
+              (base64Data) => {
+                sessionPromise.then((session) => {
+                  if (base64Data) {
+                    session.sendRealtimeInput({
+                      audio: {
+                        data: base64Data,
+                        mimeType: "audio/pcm;rate=16000",
+                      },
+                    });
+                  }
+                });
+              },
+              (vol) => setVolume(vol),
+            );
             streamerRef.current.start();
           },
           onmessage: async (message: LiveServerMessage) => {
@@ -137,8 +154,9 @@ export function useGeminiLive() {
             }
 
             // 2. AI 텍스트 처리
-            const modelText = content.modelTurn?.parts?.find((p: any) => p.text)?.text 
-              || content.outputTranscription?.text;
+            const modelText =
+              content.modelTurn?.parts?.find((p: any) => p.text)?.text ||
+              content.outputTranscription?.text;
             if (modelText) {
               activeAiTextRef.current += modelText;
               setActiveAiText(activeAiTextRef.current);
@@ -159,38 +177,42 @@ export function useGeminiLive() {
             }
 
             // 4. 사용자 STT 처리
-            if (content.inputTranscription) {
-              if (content.inputTranscription.text) {
-                activeUserTextRef.current += content.inputTranscription.text;
+            const inputTranscription = content.inputTranscription;
+            if (inputTranscription) {
+              if (inputTranscription.text) {
+                activeUserTextRef.current += inputTranscription.text;
                 setActiveUserText(activeUserTextRef.current);
               }
-              if (content.inputTranscription.finished) {
+              if (inputTranscription.finished) {
                 commitUserText();
               }
             }
           },
-          onerror: (err) => {
-            setError('면접 중 에러가 발생했습니다.');
+          onerror: (e: ErrorEvent) => {
+            console.error("Live API Error:", e);
             disconnect();
           },
-          onclose: () => {
+          onclose: (e: CloseEvent) => {
+            console.log("Closed:", e);
             disconnect();
-          }
+          },
         },
         config: {
           responseModalities: [Modality.AUDIO],
           speechConfig: {
-            voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Zephyr' } },
+            voiceConfig: { prebuiltVoiceConfig: { voiceName: "Zephyr" } },
           },
           systemInstruction: systemInstruction,
-          outputAudioTranscription: {},
-          inputAudioTranscription: {},
+          outputAudioTranscription: { enabled: true },
+          inputAudioTranscription: { enabled: true },
         } as LiveConnectConfig,
       });
 
       sessionRef.current = await sessionPromise;
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : '면접 세션 연결에 실패했습니다.');
+      setError(
+        err instanceof Error ? err.message : "면접 세션 연결에 실패했습니다.",
+      );
       setIsConnecting(false);
     }
   };
@@ -199,8 +221,9 @@ export function useGeminiLive() {
     if (sessionRef.current) {
       commitUserText();
       sessionRef.current.sendRealtimeInput({
-        text: "답변을 마쳤습니다. 다음 질문을 해주세요."
+        text: "답변을 마쳤습니다. 다음 질문을 해주세요.",
       });
+
     }
   };
 
@@ -219,6 +242,6 @@ export function useGeminiLive() {
     error,
     connect,
     disconnect,
-    sendTurnEndSignal
+    sendTurnEndSignal,
   };
 }

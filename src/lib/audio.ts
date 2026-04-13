@@ -18,45 +18,54 @@ export class AudioStreamer {
 
   async start() {
     try {
+      console.log("마이크 권한 요청 중...");
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      console.log("마이크 권한 획득 성공.");
+      
       this.context = new AudioContext({ sampleRate: 16000 });
+      
+      // 브라우저의 오디오 자동 재생 정책 대응
+      if (this.context.state === 'suspended') {
+        await this.context.resume();
+      }
+      console.log("AudioContext 상태:", this.context.state);
 
       // 음량 분석기 추가
       const analyser = this.context.createAnalyser();
       analyser.fftSize = 256;
       const dataArray = new Uint8Array(analyser.frequencyBinCount);
 
+      console.log("audio-processor.js 로드 중...");
       await this.context.audioWorklet.addModule('/audio-processor.js');
+      console.log("audio-processor.js 로드 성공.");
 
       this.source = this.context.createMediaStreamSource(this.stream);
-      this.source.connect(analyser); // analyser 연결
-
       this.workletNode = new AudioWorkletNode(this.context, 'audio-processor');
 
+      // 메시지 처리 핸들러 설정
       this.workletNode.port.onmessage = (event) => {
         if (this.isMuted) return;
 
-        // 음량 계산
-        analyser.getByteFrequencyData(dataArray);
-        let sum = 0;
-        for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
-        this.onVolume(sum / dataArray.length / 128); // 0~1 정규화
-
+        // 음량 계산 (분석기는 그대로 유지)
         const pcm16 = event.data; 
-        const buffer = pcm16.buffer;
-        let binary = '';
-        const bytes = new Uint8Array(buffer);
-        const chunkSize = 0x8000;
-        for (let i = 0; i < bytes.length; i += chunkSize) {
-          binary += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + chunkSize)));
-        }
         
-        this.onAudioData(btoa(binary));
+        // 데이터 크기 로그 (디버깅)
+        if (pcm16.length > 0) {
+            // PCM 데이터를 btoa로 Base64 인코딩 전 직렬화
+            const buffer = pcm16.buffer;
+            const bytes = new Uint8Array(buffer);
+            const base64 = btoa(String.fromCharCode(...bytes));
+            
+            this.onAudioData(base64);
+        }
       };
 
-
+      // 노드 연결
+      this.source.connect(analyser); 
       this.source.connect(this.workletNode);
       this.workletNode.connect(this.context.destination);
+      
+      console.log("AudioStreamer 오디오 노드 연결 완료");
     } catch (err) {
       console.error("AudioStreamer start failed:", err);
       throw err;
