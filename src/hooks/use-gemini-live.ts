@@ -135,7 +135,10 @@ export function useGeminiLive() {
                   }
                 });
               },
-              (vol) => setVolume(vol),
+              (vol) => {
+                console.log("Volume updated in hook:", vol);
+                setVolume(vol);
+              },
             );
             streamerRef.current.start();
           },

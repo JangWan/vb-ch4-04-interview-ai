@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "tailwind-variants";
+import { MicPulse } from "./mic-pulse";
 
 /**
  * image.png 레이아웃 + 수동 답변 제어 로직
@@ -42,8 +43,20 @@ export const InterviewScreen = () => {
 
   const transcriptEndRef = useRef<HTMLDivElement>(null);
 
+  // 최신 대화로 자동 스크롤
+  React.useEffect(() => {
+    if (transcriptEndRef.current) {
+      transcriptEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [transcript, activeAiText, activeUserText]);
+
   // 별도의 상태 대신 isAiSpeaking을 사용하여 답변 모드 제어
   const isUserSpeaking = !isAiSpeaking && isConnected;
+
+  // 디버깅: 턴 상태와 볼륨 모니터링
+  React.useEffect(() => {
+    console.log("Current Turn State Debug:", { isAiSpeaking, isConnected, isUserSpeaking, volume });
+  }, [isAiSpeaking, isConnected, isUserSpeaking, volume]);
 
   const toggleUserTurn = () => {
     // 답변 모드를 종료하는 시점에만 sendTurnEndSignal 호출
@@ -125,13 +138,12 @@ export const InterviewScreen = () => {
                 : "bg-white border-slate-100 shadow-sm",
             )}
           >
-            <div className="relative">
-              {isAiSpeaking && (
-                <div className="absolute inset-0 bg-blue-400 rounded-full animate-ping opacity-20" />
-              )}
-              <div className="w-32 h-32 bg-white rounded-full flex items-center justify-center relative z-10 shadow-inner">
+            <div className="relative flex items-center justify-center w-20 h-20 overflow-visible">
+              {/* AI 면접관 동그라미 파형 (자동 애니메이션) */}
+              <MicPulse isActive={isAiSpeaking} volume={volume} color="bg-blue-400" autoPulse={true} />
+              <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center relative z-10 shadow-inner">
                 <Bot
-                  size={56}
+                  size={32}
                   className={isAiSpeaking ? "text-slate-800" : "text-slate-400"}
                 />
               </div>
@@ -164,29 +176,24 @@ export const InterviewScreen = () => {
                 : "bg-white border-slate-100 opacity-60",
             )}
           >
-            {/* 마이크 파형 반응 표시 */}
-            <div className="relative">
-              {/* 볼륨이 클수록 원의 크기가 커지도록 애니메이션 적용 */}
-              <motion.div
-                className="absolute inset-0 bg-emerald-400 rounded-full opacity-20"
-                animate={{
-                  scale: 1 + volume * 1.5,
-                  opacity: 0.1 + volume * 0.4,
-                }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              />
-              <div
-                className={cn(
-                  "w-24 h-24 rounded-full flex items-center justify-center relative z-10 shadow-inner transition-colors",
-                  !isAiSpeaking && isConnected
-                    ? "bg-emerald-50"
-                    : "bg-slate-50",
-                )}
-              >
+            {/* 지원자 마이크 실시간 볼륨 파형 보강 */}
+            <div className="relative flex items-center justify-center w-20 h-20">
+              {(() => {
+                console.log("MicPulse Rendering Check:", { isUserSpeaking, volume });
+                return (
+                  <MicPulse 
+                    isActive={isUserSpeaking} 
+                    volume={isUserSpeaking ? volume : 0} 
+                    color="bg-emerald-400" 
+                  />
+                );
+              })()}
+              {/* 아이콘 크기 동일화 */}
+              <div className="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center relative z-10 shadow-inner">
                 {!isAiSpeaking && isConnected ? (
-                  <Mic size={40} className="text-emerald-500" />
+                  <Mic size={32} className="text-emerald-500" />
                 ) : (
-                  <MicOff size={40} className="text-slate-300" />
+                  <MicOff size={32} className="text-slate-300" />
                 )}
               </div>
             </div>
@@ -204,23 +211,13 @@ export const InterviewScreen = () => {
               {!isAiSpeaking && isConnected ? "● 답변 중" : "● 마이크 꺼짐"}
             </div>
 
-            {/* 명시적 답변 제어 버튼 */}
-            {isConnected && !isAiSpeaking && (
+            {/* 슬림화된 수동 답변 완료 버튼 (자동 전환 보조용) */}
+            {isConnected && !isAiSpeaking && isUserSpeaking && (
               <button
                 onClick={toggleUserTurn}
-                className={cn(
-                  "mt-8 px-10 py-3 font-black rounded-2xl shadow-lg transition-all flex items-center gap-2",
-                  isUserSpeaking
-                    ? "bg-red-500 hover:bg-red-600 text-white"
-                    : "bg-emerald-600 hover:bg-emerald-700 text-white",
-                )}
+                className="mt-4 px-4 py-1.5 text-[10px] font-bold text-slate-400 hover:text-red-500 border border-slate-200 hover:border-red-200 rounded-lg transition-all bg-white/50"
               >
-                {isUserSpeaking ? (
-                  <Square size={20} fill="currentColor" />
-                ) : (
-                  <Mic size={20} />
-                )}
-                {isUserSpeaking ? "답변 완료" : "답변 시작"}
+                수동 답변 완료
               </button>
             )}
           </div>

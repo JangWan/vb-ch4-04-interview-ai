@@ -46,8 +46,9 @@ export class AudioStreamer {
       this.workletNode.port.onmessage = (event) => {
         if (this.isMuted) return;
 
-        // 음량 계산 (분석기는 그대로 유지)
-        const pcm16 = event.data; 
+        // 볼륨값과 PCM 데이터 수신
+        const { pcm16, volume } = event.data;
+        this.onVolume(volume);
         
         // 데이터 크기 로그 (디버깅)
         if (pcm16.length > 0) {
@@ -61,7 +62,6 @@ export class AudioStreamer {
       };
 
       // 노드 연결
-      this.source.connect(analyser); 
       this.source.connect(this.workletNode);
       this.workletNode.connect(this.context.destination);
       
