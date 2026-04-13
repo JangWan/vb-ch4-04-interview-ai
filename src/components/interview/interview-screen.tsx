@@ -21,7 +21,7 @@ import { MicPulse } from "./mic-pulse";
 /**
  * image.png 레이아웃 + 수동 답변 제어 로직
  */
-export const InterviewScreen = () => {
+export const InterviewScreen = ({ userName, onEnd }: { userName: string, onEnd: () => void }) => {
   const {
     isConnected,
     isConnecting,
@@ -38,7 +38,7 @@ export const InterviewScreen = () => {
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [systemInstruction, setSystemInstruction] = useState(
-    "Role: 15년 차 시니어 소프트웨어 엔지니어 겸 기술 면접관\n\n" +
+    `Role: 15년 차 시니어 소프트웨어 엔지니어 겸 기술 면접관\n\n지원자 이름: ${userName}\n\n` +
     "[필수 동작 규칙: 답변 누락 체크]\n" +
     "1. 답변 대조 분석: 질문을 던진 후 지원자의 답변이 돌아오면, 질문에 포함된 모든 항목이 답변되었는지 리스트를 만들어 대조하세요.\n" +
     "2. 누락 시 재질문: 질문이 여러 개였는데 답변이 일부 누락되었다면, 절대로 다음 주제로 넘어가지 마세요. \"답변 감사합니다. 그런데 아직 답변하지 않으신 [누락된 항목]에 대해서도 말씀해 주시겠어요?\"와 같이 구체적으로 지목하며 다시 질문하세요.\n" +
@@ -200,7 +200,7 @@ export const InterviewScreen = () => {
               </div>
             </div>
             <h2 className="mt-6 text-xl font-black tracking-tighter text-slate-800">
-              지원자 (나)
+              {userName}
             </h2>
             <div
               className={cn(

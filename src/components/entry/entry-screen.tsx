@@ -6,7 +6,7 @@ import { GalaxyKeypad } from "./galaxy-keypad";
 import { ArrowLeft, CheckCircle2, User, Smartphone } from "lucide-react";
 
 interface EntryScreenProps {
-  onNext: () => void;
+  onNext: (name: string) => void;
   onBack: () => void;
 }
 
@@ -156,7 +156,7 @@ export function EntryScreen({ onNext, onBack }: EntryScreenProps) {
                 </p>
               </div>
               <button 
-                onClick={onNext}
+                onClick={() => onNext(name)}
                 className="w-full h-14 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-black font-black rounded-xl hover:opacity-90 transition-opacity"
               >
                 다음 단계로
