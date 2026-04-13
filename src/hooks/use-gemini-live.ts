@@ -7,7 +7,8 @@ import {
   type LiveServerMessage,
   type LiveConnectConfig,
 } from "@google/genai";
-import { AudioStreamer, AudioPlayer } from "@/lib/audio";
+import { AudioStreamer } from "@/lib/audio-streamer";
+import { AudioPlayer } from "@/lib/audio-player";
 import { type ChatMessage } from "@/types";
 
 export function useGeminiLive() {

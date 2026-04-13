@@ -178,16 +178,11 @@ export const InterviewScreen = () => {
           >
             {/* 지원자 마이크 실시간 볼륨 파형 보강 */}
             <div className="relative flex items-center justify-center w-20 h-20">
-              {(() => {
-                console.log("MicPulse Rendering Check:", { isUserSpeaking, volume });
-                return (
-                  <MicPulse 
-                    isActive={isUserSpeaking} 
-                    volume={isUserSpeaking ? volume : 0} 
-                    color="bg-emerald-400" 
-                  />
-                );
-              })()}
+              <MicPulse 
+                isActive={isUserSpeaking} 
+                volume={isUserSpeaking ? volume : 0} 
+                color="bg-emerald-400" 
+              />
               {/* 아이콘 크기 동일화 */}
               <div className="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center relative z-10 shadow-inner">
                 {!isAiSpeaking && isConnected ? (

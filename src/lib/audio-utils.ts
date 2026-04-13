@@ -1,39 +1,43 @@
 /**
- * 브라우저의 Float32 오디오 데이터를 16-bit PCM(Int16)으로 변환합니다.
- * Gemini Multimodal Live API는 16kHz, 16-bit Mono PCM 포맷을 요구합니다.
+ * Base64 문자열을 Int16Array로 변환
  */
-export function float32ToInt16(buffer: Float32Array): Int16Array {
-  const l = buffer.length;
-  const buf = new Int16Array(l);
-  for (let i = 0; i < l; i++) {
-    const s = Math.max(-1, Math.min(1, buffer[i]));
-    buf[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+export function base64ToInt16(base64: string): Int16Array {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
   }
-  return buf;
+  return new Int16Array(bytes.buffer);
 }
 
 /**
- * ArrayBuffer를 Base64 문자열로 변환합니다.
+ * Base64 문자열을 Web Audio API용 Float32Array로 직접 변환
  */
-export function arrayBufferToBase64(buffer: ArrayBuffer): string {
-  let binary = "";
+export function base64ToFloat32(base64: string): Float32Array {
+  const pcm16 = base64ToInt16(base64);
+  const float32 = new Float32Array(pcm16.length);
+  for (let i = 0; i < pcm16.length; i++) {
+    float32[i] = pcm16[i] / 32768;
+  }
+  return float32;
+}
+
+/**
+ * Int16Array를 Float32Array(Web Audio API용)로 변환
+ */
+export function int16ToFloat32(pcm16: Int16Array): Float32Array {
+  const float32 = new Float32Array(pcm16.length);
+  for (let i = 0; i < pcm16.length; i++) {
+    float32[i] = pcm16[i] / 32768;
+  }
+  return float32;
+}
+
+/**
+ * Int16Array를 Base64 문자열로 변환
+ */
+export function int16ToBase64(pcm16: Int16Array): string {
+  const buffer = pcm16.buffer;
   const bytes = new Uint8Array(buffer);
-  const len = bytes.byteLength;
-  for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return window.btoa(binary);
-}
-
-/**
- * Base64 문자열을 ArrayBuffer로 변환합니다.
- */
-export function base64ToArrayBuffer(base64: string): ArrayBuffer {
-  const binaryString = window.atob(base64);
-  const len = binaryString.length;
-  const bytes = new Uint8Array(len);
-  for (let i = 0; i < len; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
-  }
-  return bytes.buffer;
+  return btoa(String.fromCharCode(...bytes));
 }
