@@ -62,6 +62,13 @@ export const InterviewScreen = ({ userName, onEnd }: { userName: string, onEnd: 
   // 별도의 상태 대신 isAiSpeaking을 사용하여 답변 모드 제어
   const isUserSpeaking = !isAiSpeaking && isConnected;
 
+  const handleFinish = () => {
+    if (window.confirm("면접을 종료하시겠습니까? 지금까지의 대화 내용이 저장됩니다.")) {
+      disconnect();
+      onEnd();
+    }
+  };
+
   const toggleUserTurn = () => {
     // 답변 모드를 종료하는 시점에만 sendTurnEndSignal 호출
     if (!isAiSpeaking) {
@@ -126,7 +133,7 @@ export const InterviewScreen = ({ userName, onEnd }: { userName: string, onEnd: 
             </button>
           ) : (
             <button
-              onClick={disconnect}
+              onClick={handleFinish}
               className="flex items-center gap-2 px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-red-500/20"
             >
               <Square size={16} fill="currentColor" /> 면접 종료
