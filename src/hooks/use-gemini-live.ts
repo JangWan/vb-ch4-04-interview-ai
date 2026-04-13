@@ -137,7 +137,6 @@ export function useGeminiLive() {
                 });
               },
               (vol) => {
-                console.log("Volume updated in hook:", vol);
                 setVolume(vol);
               },
             );

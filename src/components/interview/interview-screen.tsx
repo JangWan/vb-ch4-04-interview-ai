@@ -53,11 +53,6 @@ export const InterviewScreen = () => {
   // 별도의 상태 대신 isAiSpeaking을 사용하여 답변 모드 제어
   const isUserSpeaking = !isAiSpeaking && isConnected;
 
-  // 디버깅: 턴 상태와 볼륨 모니터링
-  React.useEffect(() => {
-    console.log("Current Turn State Debug:", { isAiSpeaking, isConnected, isUserSpeaking, volume });
-  }, [isAiSpeaking, isConnected, isUserSpeaking, volume]);
-
   const toggleUserTurn = () => {
     // 답변 모드를 종료하는 시점에만 sendTurnEndSignal 호출
     if (!isAiSpeaking) {
@@ -92,9 +87,12 @@ export const InterviewScreen = () => {
             </div>
           )}
           <button
-            onClick={() => setIsSettingsOpen(true)}
+            onClick={() => {
+              console.log("Settings button clicked");
+              setIsSettingsOpen(true);
+            }}
             disabled={isConnecting || isConnected}
-            className="flex items-center gap-2 px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold rounded-xl transition-all disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold rounded-xl transition-all disabled:opacity-50 z-50"
           >
             <Settings size={18} />
             <span className="text-sm">설정</span>

@@ -7,13 +7,6 @@ import { cn } from 'tailwind-variants';
  * 마이크 입력 볼륨에 따라 동적으로 반응하는 원형 파동 애니메이션
  */
 export const MicPulse = ({ isActive, volume, color = "bg-emerald-400", autoPulse = false }: { isActive: boolean; volume: number; color?: string; autoPulse?: boolean }) => {
-  if (isActive) {
-    console.log(`[MicPulse-Active] volume: ${volume.toFixed(4)}`);
-  } else {
-    // 턴이 아닐 때는 애니메이션을 렌더링하지 않음
-    return null;
-  }
-
   return (
     <motion.div
       className={cn("absolute rounded-full", color)}
