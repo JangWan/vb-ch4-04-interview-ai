@@ -20,7 +20,7 @@ export function GalaxyKeypad({ onNumberClick, onDeleteClick, className }: Galaxy
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "backspace"];
 
   return (
-    <div className={cn("grid grid-cols-3 gap-3 max-w-[280px] mx-auto", className)}>
+    <div className={cn("grid grid-cols-3 gap-2 max-w-[210px] mx-auto", className)}>
       {keys.map((key, idx) => {
         if (key === "") return <div key={`empty-${idx}`} />;
         
@@ -29,16 +29,16 @@ export function GalaxyKeypad({ onNumberClick, onDeleteClick, className }: Galaxy
         return (
           <motion.button
             key={key}
-            whileTap={{ scale: 0.9, backgroundColor: "rgba(0, 0, 0, 0.1)" }}
+            whileTap={{ scale: 0.95, backgroundColor: "rgba(0, 0, 0, 0.05)" }}
             onClick={() => isBackspace ? onDeleteClick() : onNumberClick(key)}
             className={cn(
-              "relative aspect-square flex items-center justify-center rounded-full text-xl font-black transition-all",
-              "bg-white/10 dark:bg-white/5 backdrop-blur-md border border-zinc-300/40 dark:border-zinc-700/40",
-              "text-zinc-900 dark:text-zinc-100 hover:bg-white/20 dark:hover:bg-white/10",
+              "relative aspect-square flex items-center justify-center rounded-xl text-lg font-bold transition-all",
+              "bg-zinc-50 border border-zinc-200",
+              "text-zinc-900 hover:bg-zinc-100",
               isBackspace && "text-zinc-400"
             )}
           >
-            {isBackspace ? <Delete size={24} /> : key}
+            {isBackspace ? <Delete size={18} /> : key}
           </motion.button>
         );
       })}

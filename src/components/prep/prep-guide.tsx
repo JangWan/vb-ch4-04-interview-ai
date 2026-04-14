@@ -34,39 +34,33 @@ export const PrepGuide = ({ onAllChecked }: PrepGuideProps) => {
 
   return (
     <div className="w-full space-y-4">
-      <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 mb-4">
+      <h3 className="text-lg font-bold text-zinc-900 mb-4">
         준비 가이드
       </h3>
-      <div className="grid gap-3">
+      <div className="grid gap-2">
         {CHECKLIST.map((item) => (
           <button
             key={item.id}
             onClick={() => toggleItem(item.id)}
             className={cn(
               "group flex items-center justify-between p-4 rounded-xl border transition-all duration-300",
-              "backdrop-blur-md",
               checkedItems[item.id]
-                ? "bg-zinc-900 border-zinc-900 text-white dark:bg-zinc-100 dark:border-zinc-100 dark:text-zinc-900"
-                : "bg-zinc-100/50 border-zinc-200/50 text-zinc-600 dark:bg-zinc-800/50 dark:border-zinc-700/50 dark:text-zinc-400 hover:border-zinc-400",
+                ? "bg-zinc-100 border-zinc-200 text-zinc-900"
+                : "bg-white border-zinc-100 text-zinc-500 hover:border-zinc-300",
             )}
           >
-            <span className="font-bold tracking-tight">{item.label}</span>
+            <span className="font-bold tracking-tight text-sm">{item.label}</span>
             <div
               className={cn(
-                "w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors",
+                "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors",
                 checkedItems[item.id]
-                  ? "bg-white border-white dark:bg-zinc-900 dark:border-zinc-900"
-                  : "border-zinc-300 dark:border-zinc-600",
+                  ? "bg-zinc-900 border-zinc-900"
+                  : "border-zinc-200 group-hover:border-zinc-300",
               )}
             >
               {checkedItems[item.id] && (
                 <Check
-                  className={cn(
-                    "w-4 h-4",
-                    checkedItems[item.id]
-                      ? "text-zinc-900 dark:text-zinc-100"
-                      : "",
-                  )}
+                  className="w-3 h-3 text-white"
                 />
               )}
             </div>

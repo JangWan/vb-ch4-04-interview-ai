@@ -90,14 +90,21 @@ export default function Home() {
           )}
 
           {step === "prep" && (
-            <motion.div key="prep" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.05 }} transition={{ duration: 0.5 }} className="w-full p-6">
-              <PrepScreen onStart={() => setStep("interview")} />
+            <motion.div key="prep" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.05 }} transition={{ duration: 0.5 }} className="w-full">
+              <PrepScreen 
+                onStart={() => setStep("interview")} 
+                onBack={() => setStep("entry")}
+              />
             </motion.div>
           )}
 
           {step === "interview" && (
             <motion.div key="interview" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full">
-              <InterviewScreen userName={userName} onEnd={() => setStep("result")} />
+              <InterviewScreen 
+                userName={userName} 
+                onEnd={() => setStep("result")} 
+                onBack={() => setStep("prep")}
+              />
             </motion.div>
           )}
         </AnimatePresence>

@@ -102,33 +102,35 @@ export const DeviceCheck = ({ onReady }: DeviceCheckProps) => {
   return (
     <div className="w-full space-y-6">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+        <h3 className="text-lg font-bold text-zinc-900 flex items-center gap-2">
           {permission === "granted" ? (
-            <Mic className="w-5 h-5 text-green-500" />
+            <Mic className="w-5 h-5 text-zinc-900" />
+          ) : (permission === "denied" ? (
+            <MicOff className="w-5 h-5 text-red-400" />
           ) : (
-            <MicOff className="w-5 h-5 text-red-500" />
-          )}
+            <Mic className="w-5 h-5 text-zinc-300" />
+          ))}
           마이크 상태 점검
         </h3>
-        <span className="text-xs font-black uppercase tracking-widest text-zinc-500">
+        <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">
           {permission === "granted"
-            ? "Connected"
+            ? "연결됨"
             : permission === "denied"
-              ? "Error"
-              : "Checking..."}
+              ? "오류"
+              : "확인 중..."}
         </span>
       </div>
 
       {/* 마이크 감도 게이지 */}
-      <div className="relative h-12 w-full bg-zinc-200/50 dark:bg-zinc-800/50 rounded-xl overflow-hidden border border-zinc-200/50 dark:border-zinc-700/50 backdrop-blur-md">
+      <div className="relative h-10 w-full bg-zinc-100 rounded-xl overflow-hidden border border-zinc-200 shadow-inner">
         <motion.div
-          className="absolute inset-y-0 left-0 bg-zinc-900 dark:bg-zinc-100"
+          className="absolute inset-y-0 left-0 bg-zinc-900/10"
           initial={{ width: 0 }}
           animate={{ width: `${Math.min(volume * 1.5, 100)}%` }}
           transition={{ type: "spring", bounce: 0, duration: 0.1 }}
         />
-        <div className="absolute inset-0 flex items-center justify-center text-[10px] font-black uppercase tracking-tighter mix-blend-difference text-white">
-          Real-time Audio Input Level
+        <div className="absolute inset-0 flex items-center justify-center text-[10px] font-bold uppercase tracking-tight text-zinc-400">
+          실시간 오디오 입력 레벨
         </div>
       </div>
 
@@ -136,10 +138,10 @@ export const DeviceCheck = ({ onReady }: DeviceCheckProps) => {
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 flex items-start gap-3"
+          className="p-4 rounded-xl bg-red-50 border border-red-100 flex items-start gap-3"
         >
-          <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
-          <div className="text-sm text-red-700 dark:text-red-400">
+          <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+          <div className="text-xs text-red-600">
             <p className="font-bold">마이크 권한이 필요합니다.</p>
             <p className="opacity-80">
               브라우저 설정에서 마이크 접근을 허용해주세요.
@@ -149,8 +151,8 @@ export const DeviceCheck = ({ onReady }: DeviceCheckProps) => {
       )}
 
       {permission === "granted" && volume > 0 && (
-        <div className="flex items-center gap-2 text-green-600 dark:text-green-400 text-sm font-semibold animate-pulse">
-          <CheckCircle2 className="w-4 h-4" />
+        <div className="flex items-center gap-2 text-zinc-900 text-xs font-bold animate-pulse">
+          <CheckCircle2 className="w-4 h-4 text-zinc-900" />
           음성이 정상적으로 감지되고 있습니다.
         </div>
       )}
