@@ -12,15 +12,17 @@
 
 ## 2. 상세 기술 스택 및 패키지 명세 (Dependency Guide)
 
-| 패키지명 | 버전 | 용도 및 핵심 설명 |
-| :--- | :--- | :--- |
-| **next** | 16.2.2 | React 19을 지원하는 최신 App Router 프레임워크. SSR 및 API Route 활용. |
-| **react / react-dom** | 19.2.4 | 최신 React 런타임. 안정적인 훅(Hooks) 사용. |
-| **@google/genai** | 1.49.0 | Gemini Live API와의 실시간 WebSocket 통신을 위한 구글 공식 SDK. |
-| **motion** | 12.38.0 | (기존 framer-motion) 모든 UI 전환 및 보이스 비주얼라이저의 부드러운 애니메이션 담당. |
-| **tailwind-variants** | 3.2.2 | (기존 clsx/tw-merge 대체) 조건부 스타일링을 위한 타입 안정성 확보 및 성능 최적화. |
+
+| 패키지명                  | 버전      | 용도 및 핵심 설명                                                  |
+| --------------------- | ------- | ----------------------------------------------------------- |
+| **next**              | 16.2.2  | React 19을 지원하는 최신 App Router 프레임워크. SSR 및 API Route 활용.     |
+| **react / react-dom** | 19.2.4  | 최신 React 런타임. 안정적인 훅(Hooks) 사용.                             |
+| **@google/genai**     | 1.49.0  | Gemini Live API와의 실시간 WebSocket 통신을 위한 구글 공식 SDK.           |
+| **motion**            | 12.38.0 | (기존 framer-motion) 모든 UI 전환 및 보이스 비주얼라이저의 부드러운 애니메이션 담당.    |
+| **tailwind-variants** | 3.2.2   | (기존 clsx/tw-merge 대체) 조건부 스타일링을 위한 타입 안정성 확보 및 성능 최적화.      |
 | **drizzle-orm / kit** | 0.45.2+ | SQLite DB와의 상호작용을 위한 차세대 TypeScript ORM. 스키마 관리와 마이그레이션 전담. |
-| **lucide-react** | 1.8.0 | 프로젝트 전반에 사용되는 고해상도 SVG 아이콘 라이브러리. |
+| **lucide-react**      | 1.8.0   | 프로젝트 전반에 사용되는 고해상도 SVG 아이콘 라이브러리.                           |
+
 
 ---
 
@@ -93,33 +95,46 @@ export const interviewResults = sqliteTable("interview_results", {
 
 ---
 
-## 6. 디자인 시스템 및 레이아웃 가이드
+## 6. 디자인 시스템 및 레이아웃 가이드 (Minimal Gray v1.5)
 
-### **6.1 Minimal Gray 시스템 (Phase 2 확정)**
+프로젝트의 모든 UI는 `tailwind-variants`를 활용한 구조적 컴포넌트(`Vibe`*)와 오픈형 레이아웃 규칙을 준수합니다.
 
-본 프로젝트는 **'Minimal Gray'** 팔레트와 **저채도 인터랙션**을 기반으로 전문성과 현대적 감각을 전달합니다.
+### 6.1 컬러 시스템 (Minimal Gray)
 
-- **Color**: `zinc-50`(배경), `zinc-900`(텍스트), `zinc-100/200`(버튼/상호작용), `zinc-300/40`(구분선.
-- **Localization**: 모든 UI 텍스트 및 안내 메시지는 **한글**을 우선하며, 기술적 용어에 한해 영문을 보조적으로 사용합니다.
-- **Button Design**: 활성화 상태에서도 강한 검은색 대신 `zinc-100` 배경과 `zinc-600` 텍스트를 사용하여 눈의 피로도를 낮추고 차분한 분위기를 유지합니다.
-- **Typography**: `font-black` 또는 `font-bold` (헤드라인), `tracking-tighter` (집약된 가독성).
-- **Animation**: 부드러운 반응을 위한 **Spring Physics** 및 자연스러운 요소 배치를 위한 **Motion** 라이브러리 활용.
+차분한 전문성을 위해 저채도 그레이톤을 사용합니다.
 
-### **6.2 공통 UI 레이아웃 구조 (Open Layout Standard)**
+- **Background**: `zinc-50` (#FAFAFA)
+- **Surface**: `white` (#FFFFFF)
+- **Primary**: `zinc-700` (#3F3F46) - 핵심 액션/배지
+- **Muted**: `zinc-100` (#F4F4F5)
+- **Border**: `zinc-200` (#E4E4E7)
+- **Metadata**: `zinc-400` (#A1A1AA) - 푸터, 배지, 보조 정보
 
-히어로(메인) 화면을 제외한 모든 화면은 인위적인 카드 테두리를 제거한 **'오픈형 레이아웃'**을 준수하여 PC와 모바일 모두에서 광활하고 일관된 사용자 경험을 제공합니다.
+### 6.2 타이포그래피 스펙
 
-1. **상단 영역 (Header)**:
-   - **중앙 내비게이션**: 현재 단계(예: 단계 01)와 단계 명칭을 중앙에 배치하여 사용자 여정을 명확히 제시.
-   - **스테이터스**: 좌측에 오프라인/라이브 인디케이터 배치.
-   - **스타일**: `bg-white/80`, `backdrop-blur`, `border-b`, 고정 높이.
-2. **중앙 영역 (Main Content)**:
-   - **오픈형 레이아웃**: 특정 컨테이너(Card)에 가두지 않고 전체 배경 위에 콘텐츠를 직접 배치하여 개방감 확보.
-   - **구조**: `flex-1`, `max-w-3xl` (또는 콘텐츠 성격에 따른 최적 너비), `mx-auto`, `px-6 py-12`.
-   - **반응형**: 모바일 기기에서도 답답함이 없도록 여백(`Padding`)과 요소 간격(`Gap`)을 유연하게 조정.
-3. **하단 영역 (Footer)**:
-   - **내용**: 보안 프로토콜 안내, 카피라이트 등 보조 정보 배치.
-   - **스타일**: 은은한 `text-zinc-400`, `text-[10px]`, `tracking-[0.3em]`, 중앙 정렬.
+- **Primary Font**: 영문 `Inter` / 한글 `Pretendard`
+- **Scale**:
+  - **Display**: 6xl, Black, tracking-tighter
+  - **Heading**: 4xl, Black, tracking-tighter
+  - **Body**: lg, Bold, text-zinc-500
+  - **Metadata**: 10px, Black, text-zinc-400, tracking-widest
+
+### 6.3 오픈형 레이아웃 구조 (Open Layout Standard)
+
+히어로 섹션을 제외한 모든 서비스 화면은 카드 테두리를 제거한 개방형 레이아웃을 사용합니다.
+
+- **Header**: `bg-white/80`, `backdrop-blur-md`, `border-b`
+- **Main**: `max-w-3xl`(표준) 또는 `max-w-[1400px]`(와이드), 중앙 배치.
+- **Footer**: `text-[10px]`, `tracking-[0.4em]`, 하단 메타데이터 표기.
+
+### 6.4 공통 UI 컴포넌트 (`src/components/ui/`)
+
+모든 UI는 `tailwind-variants`의 `tv` 설정을 따릅니다.
+
+- **VibeButton**: 변형(Primary, Secondary, Outline, Ghost, Danger) 및 크기(sm~lg, icon) 정의.
+- **VibeInput/Textarea**: 폼 입력 요소의 일관된 rounded-[32px] 스타일.
+- **VibeCard**: 서비스 핵심 정보 구획용. 
+- **VibeVisualizer**: 업무 로직 없이 볼륨값(`volume`)만 전달받아 반응하는 순수 시각화 컴포넌트(`VibeEqualizer`, `VibeVoicePulse`).
 
 ---
 
@@ -167,15 +182,15 @@ export const interviewResults = sqliteTable("interview_results", {
 **목표**: 지원자 식별부터 면접 종료 후 데이터 영구 보관까지의 전체 파이프라인 구축.
 
 1. **스키마 고도화 (Refining Schema)**:
-   - `src/lib/db/schema.ts` 수정: `users` 테이블에 `name` 필드 추가, `interviewResults`에 `evaluation` 필드 추가.
-   - `drizzle-kit push`를 통해 SQLite DB 구조 업데이트.
+  - `src/lib/db/schema.ts` 수정: `users` 테이블에 `name` 필드 추가, `interviewResults`에 `evaluation` 필드 추가.
+  - `drizzle-kit push`를 통해 SQLite DB 구조 업데이트.
 2. **지원자 등록/조회 API 구현**:
-   - `POST /api/users`: 키패드로 입력받은 이름과 전화번호를 기반으로 신규 등록하거나 기존 ID를 반환하는 로직 구현.
+  - `POST /api/users`: 키패드로 입력받은 이름과 전화번호를 기반으로 신규 등록하거나 기존 ID를 반환하는 로직 구현.
 3. **면접 데이터 저장 로직**:
-   - `useGeminiLive` 훅의 `transcript` 상태(대화 목록)를 JSON 문자열로 변환하는 유틸리티 작성.
-   - 면접 종료(`onEnd`) 시점에 `POST /api/interviews/save`를 호출하여 전체 대화 내역 저장.
+  - `useGeminiLive` 훅의 `transcript` 상태(대화 목록)를 JSON 문자열로 변환하는 유틸리티 작성.
+  - 면접 종료(`onEnd`) 시점에 `POST /api/interviews/save`를 호출하여 전체 대화 내역 저장.
 4. **Step 7 대비 설계**:
-   - 저장 시 `score`와 `evaluation`은 우선 `null`로 저장하되, 7단계에서 동일한 `id`의 레코드를 `UPDATE` 할 수 있도록 설계.
+  - 저장 시 `score`와 `evaluation`은 우선 `null`로 저장하되, 7단계에서 동일한 `id`의 레코드를 `UPDATE` 할 수 있도록 설계.
 
 ### **[예정] 7단계: AI 종합 평가 및 피드백 생성**
 
@@ -201,3 +216,4 @@ export const interviewResults = sqliteTable("interview_results", {
   - 상단(Header), 중앙(Main), 하단(Footer)의 역할과 스타일 가이드 정의.
   - `InterviewScreen`의 성공적인 레이아웃 형식을 프로젝트 표준으로 격상.
 - **Verification**: 현재 `interview-screen.tsx`의 구조와 일치하며, 향후 개발될 결과 화면 등의 가이드라인으로 적합함 확인.
+
