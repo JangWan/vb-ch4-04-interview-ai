@@ -123,18 +123,34 @@ export const interviewResults = sqliteTable("interview_results", {
 
 히어로 섹션을 제외한 모든 서비스 화면은 카드 테두리를 제거한 개방형 레이아웃을 사용합니다.
 
-- **Header**: `bg-white/80`, `backdrop-blur-md`, `border-b`
+- **Header**: `bg-white/80`, `backdrop-blur-md`, `border-b`. 모든 헤더는 '단계 배지'와 '페이지 제목'을 `items-center gap-3`으로 가로 배치하여 시각적 수평선과 일관성을 유지합니다.
 - **Main**: `max-w-3xl`(표준) 또는 `max-w-[1400px]`(와이드), 중앙 배치.
 - **Footer**: `text-[10px]`, `tracking-[0.4em]`, 하단 메타데이터 표기.
 
 ### 6.4 공통 UI 컴포넌트 (`src/components/ui/`)
 
-모든 UI는 `tailwind-variants`의 `tv` 설정을 따릅니다.
+모든 UI는 `tailwind-variants`의 `tv` 설정을 따르며, 일관된 곡률(Radius)과 인터랙션을 제공합니다.
 
-- **VibeButton**: 변형(Primary, Secondary, Outline, Ghost, Danger) 및 크기(sm~lg, icon) 정의.
-- **VibeInput/Textarea**: 폼 입력 요소의 일관된 rounded-[32px] 스타일.
-- **VibeCard**: 서비스 핵심 정보 구획용. 
-- **VibeVisualizer**: 업무 로직 없이 볼륨값(`volume`)만 전달받아 반응하는 순수 시각화 컴포넌트(`VibeEqualizer`, `VibeVoicePulse`).
+- **VibeButton**: 프로젝트 핵심 액션. 변형(Primary, Secondary, Outline, Ghost, Danger) 및 크기(sm, md, lg, icon) 지원. `motion`을 활용한 탭 피드백 포함.
+- **VibeInput / VibeTextarea**: 폼 입력 요소. 아이콘 삽입, 에러 상태 처리, 일관된 Shadow-inner 스타일 적용. 사용자 입력이 제한된 필드는 `cursor-default focus:ring-0` 스타일을 적용하여 가독성을 높입니다.
+- **VibeCard**: 정보 구획용 컨테이너. 변형(Default, Elevated, Active)을 통해 시각적 위계(Hierarchy) 조절.
+- **VibeBadge**: 상태 및 메타데이터 표시. 변형(Default, Live, Warning, Error, Outline) 및 실시간 펄스 도트(`dot`) 옵션 지원. `outline` 변형은 흰색 배경 가독성을 위해 `zinc-500` 컬러를 유지합니다.
+- **VibeDialog**: 표준 모달 다이얼로그. `AnimatePresence` 기반의 진입/퇴장 애니메이션과 Glassmorphism 배경 제공.
+    - **Sizing**: 목적에 따라 `Compact(max-w-sm)`와 `Standard(max-w-2xl)`로 구분합니다. 단순 확인용은 `Compact`를 권장합니다.
+    - **Action Rule**: 우측 상단 닫기(X) 버튼은 '단순 닫기' 기능만 수행하며, 다음 단계 이동 등의 '핵심 액션'은 반드시 푸터 버튼을 통해 수행합니다.
+- **VibeKeypad**: 갤럭시 One UI 스타일의 숫자 입력기. `VibeButton`과 조합되어 모바일 기기 사용성 극대화.
+- **VibeVisualizer**: 볼륨값(`volume`)에 실시간 반응하는 시각화 컴포넌트.
+    - **VibeEqualizer**: 중앙에서 상하 대칭으로 확장되는 싱글 막대기 형태.
+    - **VibeVoicePulse**: 원형 파동(Ripple)이 퍼져나가는 보이스 반응형 UI.
+- **VibeLayout**: `VibeHeader`, `VibeMain`, `VibeFooter`로 구성된 표준 레이아웃 스켈레톤.
+
+### 6.5 Spacing & Rhythm (여백 정책)
+
+화면 밀도와 컨텐츠 양에 따라 유연한 여백 시스템을 적용하여 스크롤 발생을 최소화합니다.
+
+- **Section Gap**: 표준 48px(`space-y-12`)를 사용하되, 입력 폼이 많은 화면에서는 32px(`space-y-8`)로 축소하여 한 화면에 노출.
+- **Component Inner Gap**: 요소 간 간격은 24px(`space-y-6`) 또는 16px(`space-y-4`)를 권장.
+- **Main Padding**: `VibeMain`의 기본 상하 여백은 `py-12`(48px)이나, 중앙 집중형 레이아웃에서는 `py-8`(32px)과 `justify-center`를 조합하여 시각적 균형 확보.
 
 ---
 

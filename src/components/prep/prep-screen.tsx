@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { DeviceCheck } from './device-check';
-import { PrepGuide } from './prep-guide';
-import { ArrowRight, ArrowLeft } from 'lucide-react';
+import React, { useState } from "react";
+import { motion } from "motion/react";
+import { DeviceCheck } from "./device-check";
+import { PrepGuide } from "./prep-guide";
+import { ArrowRight, ArrowLeft } from "lucide-react";
 
 interface PrepScreenProps {
   onStart: () => void;
@@ -28,24 +28,36 @@ export const PrepScreen = ({ onStart, onBack }: PrepScreenProps) => {
         <div className="flex flex-col">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-zinc-300" />
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">오프라인</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">
+              오프라인
+            </span>
           </div>
           <h1 className="text-xl font-black tracking-tighter mt-0.5 text-zinc-900 uppercase leading-none">
-            AI 면접 <span className="text-zinc-400 opacity-40 italic font-medium">전문가</span>
+            AI 면접{" "}
+            <span className="text-zinc-400 opacity-40 italic font-medium">
+              전문가
+            </span>
           </h1>
         </div>
 
         {/* 상단 중앙 내비게이션 */}
         <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-6">
-          <button 
+          <button
             onClick={onBack}
             className="p-2 hover:bg-zinc-100 rounded-full transition-all group"
           >
-            <ArrowLeft size={16} className="text-zinc-400 group-hover:text-zinc-900" />
+            <ArrowLeft
+              size={16}
+              className="text-zinc-400 group-hover:text-zinc-900"
+            />
           </button>
           <div className="flex flex-col items-center">
-            <span className="text-[8px] font-black text-zinc-400 uppercase tracking-[0.4em] mb-0.5 opacity-60">단계 02</span>
-            <span className="text-xs font-black text-zinc-900 uppercase tracking-[0.2em]">장치 점검 및 준비</span>
+            <span className="text-[8px] font-black text-zinc-400 uppercase tracking-[0.4em] mb-0.5 opacity-60">
+              단계 02
+            </span>
+            <span className="text-xs font-black text-zinc-900 uppercase tracking-[0.2em]">
+              장치 점검 및 준비
+            </span>
           </div>
         </div>
 
@@ -59,13 +71,6 @@ export const PrepScreen = ({ onStart, onBack }: PrepScreenProps) => {
           animate={{ opacity: 1, scale: 1 }}
           className="w-full max-w-3xl space-y-12"
         >
-          <div className="text-center space-y-2">
-            <h2 className="text-3xl font-black tracking-tighter text-zinc-900 uppercase">면접 준비</h2>
-            <p className="text-zinc-500 font-bold text-sm">
-              최상의 면접 환경을 위해 장치를 점검하고 준비 사항을 확인해 주세요.
-            </p>
-          </div>
-
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
             {/* 장치 점검 섹션 */}
             <div className="space-y-4">
@@ -86,15 +91,19 @@ export const PrepScreen = ({ onStart, onBack }: PrepScreenProps) => {
               className={`
                 w-full max-w-sm h-16 rounded-2xl flex items-center justify-center gap-3 transition-all duration-300
                 font-bold text-xl tracking-tight shadow-sm
-                ${canStart 
-                  ? 'bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900' 
-                  : 'bg-zinc-50 text-zinc-300 cursor-not-allowed border border-zinc-100'}
+                ${
+                  canStart
+                    ? "bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900"
+                    : "bg-zinc-50 text-zinc-300 cursor-not-allowed border border-zinc-100"
+                }
               `}
             >
               면접 시작하기
-              <ArrowRight className={`w-5 h-5 transition-transform duration-300 ${canStart ? 'translate-x-0' : '-translate-x-1 opacity-0'}`} />
+              <ArrowRight
+                className={`w-5 h-5 transition-transform duration-300 ${canStart ? "translate-x-0" : "-translate-x-1 opacity-0"}`}
+              />
             </button>
-            
+
             {!canStart && (
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 animate-pulse">
                 모든 체크리스트를 완료하면 시작할 수 있습니다.

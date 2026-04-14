@@ -8,7 +8,7 @@ const badgeVariants = tv({
       live: "bg-emerald-50 border-emerald-200 text-emerald-600 shadow-[0_0_15px_rgba(16,185,129,0.1)]",
       warning: "bg-amber-50 border-amber-200 text-amber-600",
       error: "bg-red-50 border-red-200 text-red-600",
-      outline: "bg-transparent border-zinc-200 text-zinc-300",
+      outline: "bg-transparent border-zinc-200 text-zinc-500",
     },
     dot: {
       true: "",
