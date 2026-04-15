@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { motion, type HTMLMotionProps } from "motion/react";
+import { twMerge } from "tailwind-merge";
 
 const buttonVariants = tv({
   base: "inline-flex items-center justify-center rounded-2xl font-black transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none tracking-tighter uppercase",
@@ -46,7 +47,7 @@ const VibeButton = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         whileHover={{ scale: 1.01 }}
         whileTap={{ scale: 0.98 }}
-        className={buttonVariants({ variant, size, fullWidth, className })}
+        className={twMerge(buttonVariants({ variant, size, fullWidth }), className)}
         {...props}
       />
     );

@@ -1,11 +1,9 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { useState, useRef, useEffect } from "react";
+import { motion } from "motion/react";
 import { useGeminiLive } from "@/hooks/use-gemini-live";
 import {
-  Mic,
-  MicOff,
   Play,
   Square,
   User,
@@ -13,10 +11,8 @@ import {
   Loader2,
   MessageSquare,
   Settings,
-  X,
 } from "lucide-react";
 import { cn } from "tailwind-variants";
-import { MicPulse } from "./mic-pulse";
 import { ArrowLeft } from "lucide-react";
 
 import {
@@ -113,10 +109,10 @@ export const InterviewScreen = ({
               variant="ghost"
               size="sm"
               onClick={handleBack}
-              className="p-2 -ml-2"
+              className="p-0 w-9 !h-9 -ml-2"
             >
               <ArrowLeft
-                size={18}
+                size={16}
                 className="text-zinc-400 group-hover:text-zinc-900"
               />
             </VibeButton>
@@ -131,14 +127,14 @@ export const InterviewScreen = ({
       >
         <div className="flex items-center gap-2">
           <VibeButton
-            variant="ghost"
+            variant="outline"
             size="sm"
             onClick={() => setIsSettingsOpen(true)}
             disabled={isConnected}
-            className="gap-2"
+            className="gap-2 !h-9 px-4 border-zinc-300 text-zinc-600 hover:text-zinc-900 hover:border-zinc-900 flex-none"
           >
-            <Settings size={16} />
-            <span className="text-[10px] font-black uppercase tracking-widest">
+            <Settings size={14} />
+            <span className="text-[10px] font-black uppercase tracking-widest leading-none">
               설정
             </span>
           </VibeButton>
@@ -149,19 +145,19 @@ export const InterviewScreen = ({
               size="sm"
               onClick={() => connect(systemInstruction)}
               disabled={isConnecting}
-              className="gap-2 min-w-[100px]"
+              className="gap-2 !h-9 px-4 min-w-[110px] flex-none shadow-none"
             >
               {isConnecting ? (
                 <>
                   <Loader2 size={14} className="animate-spin" />
-                  <span className="text-[10px] font-black uppercase tracking-widest">
+                  <span className="text-[10px] font-black uppercase tracking-widest leading-none">
                     대기 중
                   </span>
                 </>
               ) : (
                 <>
                   <Play size={14} fill="currentColor" />
-                  <span className="text-[10px] font-black uppercase tracking-widest">
+                  <span className="text-[10px] font-black uppercase tracking-widest leading-none">
                     면접 시작
                   </span>
                 </>
@@ -172,10 +168,10 @@ export const InterviewScreen = ({
               variant="danger"
               size="sm"
               onClick={handleFinish}
-              className="gap-2 min-w-[100px]"
+              className="gap-2 !h-9 px-4 min-w-[110px] flex-none shadow-none"
             >
               <Square size={14} fill="currentColor" />
-              <span className="text-[10px] font-black uppercase tracking-widest">
+              <span className="text-[10px] font-black uppercase tracking-widest leading-none">
                 종료
               </span>
             </VibeButton>
@@ -206,6 +202,7 @@ export const InterviewScreen = ({
                 volume={volume}
                 autoPulse
                 size="compact"
+                icon={<Bot size={20} className="text-white" />}
               />
               <div className="flex flex-col items-center gap-1">
                 <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">
@@ -230,6 +227,7 @@ export const InterviewScreen = ({
                 active={isUserSpeaking}
                 volume={volume}
                 size="compact"
+                icon={<User size={20} className="text-white" />}
               />
               <div className="flex flex-col items-center gap-1">
                 <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">
@@ -279,7 +277,7 @@ export const InterviewScreen = ({
       </VibeMain>
 
       <VibeFooter>
-        AI Interview Program • Protocol Minimal Gray v1.5 • 2026
+        AI Interview Program • Security Protocol v1.5 • 2026
       </VibeFooter>
 
       {/* 설정 다이얼로그 (VibeDialog 적용) */}
@@ -287,12 +285,12 @@ export const InterviewScreen = ({
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         title="면접 시스템 설정"
-        className="max-w-2xl"
+        className="max-w-md"
         footer={
           <VibeButton
             variant="primary"
             fullWidth
-            size="lg"
+            size="md"
             onClick={() => setIsSettingsOpen(false)}
           >
             설정 저장 및 닫기
@@ -300,14 +298,21 @@ export const InterviewScreen = ({
         }
       >
         <div className="py-4 space-y-4">
-          <label className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] pl-1">
-            시스템 지시문 (System Instruction)
-          </label>
-          <textarea
-            value={systemInstruction}
-            onChange={(e) => setSystemInstruction(e.target.value)}
-            className="w-full h-64 p-6 bg-zinc-50 border border-zinc-100 rounded-3xl focus:border-zinc-900 focus:bg-white outline-none resize-none text-sm font-semibold leading-relaxed text-zinc-800 transition-all"
-          />
+          <div className="space-y-2">
+            <label className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.4em] pl-1">
+              시스템 지시문 (System Instruction)
+            </label>
+            <textarea
+              value={systemInstruction}
+              onChange={(e) => setSystemInstruction(e.target.value)}
+              placeholder="면접관의 페르소나와 규칙을 입력하세요..."
+              className="w-full h-64 p-6 bg-zinc-50 border border-zinc-200 rounded-[2rem] focus:border-zinc-900 focus:bg-white outline-none resize-none text-sm font-bold leading-relaxed text-zinc-800 transition-all shadow-inner"
+            />
+            <p className="text-[10px] font-bold text-zinc-400 tracking-widest pl-2">
+              * 면접 시작 전에만 수정 가능하며, Gemini Live 모델의 핵심 동작을
+              정의합니다.
+            </p>
+          </div>
         </div>
       </VibeDialog>
     </VibeLayout>

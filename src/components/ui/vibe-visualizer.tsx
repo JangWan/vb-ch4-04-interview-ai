@@ -87,11 +87,13 @@ export const VibeVoicePulse = ({
   active = false,
   autoPulse = false,
   size = "standard",
+  icon,
 }: {
   volume?: number;
   active?: boolean;
   autoPulse?: boolean;
   size?: "standard" | "compact";
+  icon?: React.ReactNode;
 }) => {
   const { pulseContainer, ripple, core } = visualizerStyles({ size });
   const rippleSize = size === "standard" ? 80 : 50;
@@ -142,7 +144,7 @@ export const VibeVoicePulse = ({
         ))}
       {/* 중심부 아이콘 */}
       <div className={core()}>
-        <Mic size={iconSize} className="text-white" />
+        {icon || <Mic size={iconSize} className="text-white" />}
       </div>
     </div>
   );

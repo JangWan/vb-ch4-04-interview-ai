@@ -12,7 +12,6 @@
 
 ## 2. 상세 기술 스택 및 패키지 명세 (Dependency Guide)
 
-
 | 패키지명                  | 버전      | 용도 및 핵심 설명                                                  |
 | --------------------- | ------- | ----------------------------------------------------------- |
 | **next**              | 16.2.2  | React 19을 지원하는 최신 App Router 프레임워크. SSR 및 API Route 활용.     |
@@ -22,7 +21,6 @@
 | **tailwind-variants** | 3.2.2   | (기존 clsx/tw-merge 대체) 조건부 스타일링을 위한 타입 안정성 확보 및 성능 최적화.      |
 | **drizzle-orm / kit** | 0.45.2+ | SQLite DB와의 상호작용을 위한 차세대 TypeScript ORM. 스키마 관리와 마이그레이션 전담. |
 | **lucide-react**      | 1.8.0   | 프로젝트 전반에 사용되는 고해상도 SVG 아이콘 라이브러리.                           |
-
 
 ---
 
@@ -144,8 +142,13 @@ export const interviewResults = sqliteTable("interview_results", {
 - **VibeVisualizer**: 볼륨값(`volume`)에 실시간 반응하는 시각화 컴포넌트. `visualizerStyles`를 통해 세로/가로 레이아웃을 모두 지원합니다.
   - **VibeEqualizer**: 중앙에서 상하 대칭으로 확장되는 수직 막대기 형태. 표준 장치 점검 및 인터뷰 화면에 사용됩니다.
   - **VibeHorizontalEqualizer**: 중앙에서 좌우로 확장되는 수평 막대기 형태. 공간이 협소하거나 가로형 디자인이 필요한 레이아웃에 최적화되어 있습니다.
-  - **VibeVoicePulse**: 원형 파동(Ripple)이 퍼져나가는 보이스 반응형 UI. AI 및 사용자 발화 시 시각적 피드백 제공.
-- **VibeLayout**: 프로젝트 전체의 시각적 일관성을 위한 표준 레이아웃 시스템. `VibeLayout`(루트 컨테이너), `VibeHeader`(타이틀 및 액션 영역 분리), `VibeMain`(컨텐츠), `VibeFooter`(메타데이터)로 구성됩니다. 모든 서비스 화면은 반드시 `VibeLayout`을 최상위에 배치하여 배경색과 레이아웃 흐름을 통일합니다.
+  - **VibeVoicePulse**: 원형 파동(Ripple)이 퍼져나가는 보이스 반응형 UI.
+    - **Standard**: 128px(`w-32`) 규격. 넓은 공간이나 강조가 필요한 화면용.
+    - **Compact**: 80px(`w-20`) 규격. `InterviewScreen`의 카드 내부 등 협소한 공간용.
+- **VibeChatTimeline**: 실시간 대화 내역을 표시하는 범용 타임라인 컴포넌트.
+  - **특징**: `transcript`, `activeAiText`, `activeUserText`를 입력받아 실시간 대화 스트리밍을 시각화합니다.
+  - **스크롤 제어**: 부모 컨테이너가 `flex-1 min-h-0 overflow-hidden` 구조를 갖춰야 하며, 컴포넌트 내부에 `flex-1 min-h-0 overflow-y-auto`를 포함하여 내부 스크롤을 구현합니다.
+- **VibeLayout**: 프로젝트 전체의 시각적 일관성을 위한 표준 레이아웃 시스템.
 
 ### 6.5 Spacing & Rhythm (여백 정책)
 
@@ -163,7 +166,7 @@ export const interviewResults = sqliteTable("interview_results", {
 
 ### 6.6 단계별 레이아웃 패턴 (Screen Specific Patterns)
 
-화면 간의 인지적 일관성을 위해 유사한 기능적 요소는 동일한 배치 패턴을 공유합니다.
+  화면 간의 인지적 일관성을 위해 유사한 기능적 요소는 동일한 배치 패턴을 공유합니다.
 
 - **PrepScreen (장치 점검) 패턴**:
   - **대칭적 구조**: 왼쪽(`DeviceCheck`)과 오른쪽(`PrepGuide`)은 동일한 상단 헤더 패턴과 컨텐츠 높이를 공유합니다.
@@ -177,6 +180,18 @@ export const interviewResults = sqliteTable("interview_results", {
   - **아이콘 기반 타임라인**: 좁은 폭을 고려하여 사용자 이름 대신 `Bot`/`User` 아이콘과 말풍선 위주의 콤팩트 디자인을 적용합니다.
   - **채팅형 정렬**: AI 응답은 왼쪽, 지원자 발화는 오른쪽으로 배치합니다. 타임라인 카드는 `bg-white` 배경에 `border-zinc-200`을 적용하여 배경(`zinc-50`)과의 대비를 명확히 합니다.
   - **스크롤 격리**: `VibeMain`의 전체 스크롤을 방지하고, 타임라인 영역 내부에서만 스크롤이 발생하도록 제한하여 PC 화면에서의 사용성을 최적화합니다.
+
+### **6.7 레이아웃 및 스타일링 노하우**
+
+- **Flexbox 레이아웃 격리 (Isolation)**:
+  - 컨텐츠가 넘칠 때 부모 레이아웃이 밀려나는 문제는 자식 요소에 `min-h-0`이 누락되었기 때문입니다. "스크롤이 필요한 모든 영역은 부모로부터 높이 제약을 받아야 한다"는 원칙을 UI 구성 시 최우선으로 검토하십시오.
+
+- **컴포넌트 캡슐화 경계 확인**:
+  - `VibeCard` 등 패딩이 포함된 컴포넌트는 레이아웃 제어를 방해할 수 있습니다. UI 뼈대를 잡을 때는 컴포넌트 기본 패딩을 무조건 신뢰하지 말고, 필요시 `!p-0`을 적용하거나 직접 정의한 `div` 구조를 사용하여 제어권을 확보하십시오.
+
+- **반복 실수 방지 루틴**:
+  - UI 수정 직후 브라우저의 '개발자 도구(Inspect)'를 사용하여 의도치 않은 패딩/마진이 레이아웃을 밀어내고 있는지 시각적으로 확인하십시오.
+  - 수정 사항은 즉시 `docs/CHANGELOG.md` 및 `PRD.md`에 기록하여 히스토리를 유지하십시오.
 
 ---
 
@@ -223,23 +238,19 @@ export const interviewResults = sqliteTable("interview_results", {
 
 **목표**: 지원자 식별부터 면접 종료 후 데이터 영구 보관까지의 전체 파이프라인 구축.
 
-1. **스키마 고도화 (Refining Schema)**:
+- **스키마 고도화 (Refining Schema)**:
+  - `src/lib/db/schema.ts` 수정: `users` 테이블에 `name` 필드 추가, `interviewResults`에 `evaluation` 필드 추가.
+  - `drizzle-kit push`를 통해 SQLite DB 구조 업데이트.
 
-- `src/lib/db/schema.ts` 수정: `users` 테이블에 `name` 필드 추가, `interviewResults`에 `evaluation` 필드 추가.
-- `drizzle-kit push`를 통해 SQLite DB 구조 업데이트.
+- **지원자 등록/조회 API 구현**:
+  - `POST /api/users`: 키패드로 입력받은 이름과 전화번호를 기반으로 신규 등록하거나 기존 ID를 반환하는 로직 구현.
 
-1. **지원자 등록/조회 API 구현**:
+- **면접 데이터 저장 로직**:
+  - `useGeminiLive` 훅의 `transcript` 상태(대화 목록)를 JSON 문자열로 변환하는 유틸리티 작성.
+  - 면접 종료(`onEnd`) 시점에 `POST /api/interviews/save`를 호출하여 전체 대화 내역 저장.
 
-- `POST /api/users`: 키패드로 입력받은 이름과 전화번호를 기반으로 신규 등록하거나 기존 ID를 반환하는 로직 구현.
-
-1. **면접 데이터 저장 로직**:
-
-- `useGeminiLive` 훅의 `transcript` 상태(대화 목록)를 JSON 문자열로 변환하는 유틸리티 작성.
-- 면접 종료(`onEnd`) 시점에 `POST /api/interviews/save`를 호출하여 전체 대화 내역 저장.
-
-1. **Step 7 대비 설계**:
-
-- 저장 시 `score`와 `evaluation`은 우선 `null`로 저장하되, 7단계에서 동일한 `id`의 레코드를 `UPDATE` 할 수 있도록 설계.
+- **Step 7 대비 설계**:
+  - 저장 시 `score`와 `evaluation`은 우선 `null`로 저장하되, 7단계에서 동일한 `id`의 레코드를 `UPDATE` 할 수 있도록 설계.
 
 ### **[예정] 7단계: AI 종합 평가 및 피드백 생성**
 
@@ -265,4 +276,4 @@ export const interviewResults = sqliteTable("interview_results", {
   - 상단(Header), 중앙(Main), 하단(Footer)의 역할과 스타일 가이드 정의.
   - `InterviewScreen`의 성공적인 레이아웃 형식을 프로젝트 표준으로 격상.
 - **Verification**: 현재 `interview-screen.tsx`의 구조와 일치하며, 향후 개발될 결과 화면 등의 가이드라인으로 적합함 확인.
-
+  
