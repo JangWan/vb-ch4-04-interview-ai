@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useGeminiLive } from "@/hooks/use-gemini-live";
 import {
@@ -19,8 +19,21 @@ import { cn } from "tailwind-variants";
 import { MicPulse } from "./mic-pulse";
 import { ArrowLeft } from "lucide-react";
 
+import {
+  VibeLayout,
+  VibeHeader,
+  VibeMain,
+  VibeFooter,
+} from "@/components/ui/vibe-layout";
+import { VibeBadge } from "@/components/ui/vibe-badge";
+import { VibeButton } from "@/components/ui/vibe-button";
+import { VibeCard } from "@/components/ui/vibe-card";
+import { VibeDialog } from "@/components/ui/vibe-dialog";
+import { VibeVoicePulse } from "@/components/ui/vibe-visualizer";
+import { VibeChatTimeline } from "@/components/ui/vibe-chat-timeline";
+
 /**
- * image.png 레이아웃 + 수동 답변 제어 로직
+ * 4단계: 실시간 면접 화면 (Vibe Compact Re-Design)
  */
 export const InterviewScreen = ({
   userName,
@@ -62,33 +75,26 @@ export const InterviewScreen = ({
   const transcriptEndRef = useRef<HTMLDivElement>(null);
 
   // 최신 대화로 자동 스크롤
-  React.useEffect(() => {
+  useEffect(() => {
     if (transcriptEndRef.current) {
       transcriptEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [transcript, activeAiText, activeUserText]);
 
-  // 별도의 상태 대신 isAiSpeaking을 사용하여 답변 모드 제어
   const isUserSpeaking = !isAiSpeaking && isConnected;
 
   const handleFinish = () => {
     if (
-      window.confirm(
-        "면접을 종료하시겠습니까? 지금까지의 대화 내용이 저장됩니다.",
-      )
+      confirm("면접을 종료하시겠습니까? 지금까지의 대화 내용이 저장됩니다.")
     ) {
       disconnect();
-      onEnd();
+      //onEnd();
     }
   };
 
   const handleBack = () => {
     if (isConnected) {
-      if (
-        window.confirm(
-          "면접 세션이 진행 중입니다. 정말 이전 단계로 돌아가시겠습니까? 세션이 종료됩니다.",
-        )
-      ) {
+      if (confirm("면접이 진행 중입니다. 종료하고 이전 단계로 돌아갈까요?")) {
         disconnect();
         onBack();
       }
@@ -97,369 +103,213 @@ export const InterviewScreen = ({
     }
   };
 
-  const toggleUserTurn = () => {
-    // 답변 모드를 종료하는 시점에만 sendTurnEndSignal 호출
-    if (!isAiSpeaking) {
-      sendTurnEndSignal();
-    }
-  };
-
   return (
-    <div className="h-screen bg-zinc-50 font-sans text-zinc-900 flex flex-col overflow-hidden">
-      {/* 1. 상단 영역 (Header) */}
-      <header className="relative bg-white/80 backdrop-blur-md border-b border-zinc-200/60 px-8 py-4 flex items-center justify-between shrink-0 z-20">
-        <div className="flex flex-col">
-          <div className="flex items-center gap-2">
-            <div
-              className={cn(
-                "w-2 h-2 rounded-full transition-all duration-500",
-                isConnected
-                  ? "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]"
-                  : "bg-zinc-300",
-              )}
-            />
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-500">
-              {isConnected ? "라이브 세션" : "오프라인"}
-            </span>
-          </div>
-          <h1 className="text-xl font-black tracking-tighter mt-0.5 text-zinc-900 uppercase leading-none">
-            AI 면접{" "}
-            <span className="text-zinc-400 opacity-40 italic font-medium">
-              전문가
-            </span>
-          </h1>
-        </div>
-
-        {/* 상단 중앙 내비게이션 */}
-        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-6">
-          <button
-            onClick={handleBack}
-            className="p-2 hover:bg-zinc-100 rounded-full transition-all group"
-          >
-            <ArrowLeft
-              size={16}
-              className="text-zinc-500 group-hover:text-zinc-900"
-            />
-          </button>
-          <div className="flex flex-col items-center">
-            <span className="text-[8px] font-black text-zinc-500 uppercase tracking-[0.4em] mb-0.5 opacity-60">
+    <VibeLayout>
+      {/* 1. 상단 영역 (VibeHeader) */}
+      <VibeHeader
+        title={
+          <div className="flex items-center gap-3">
+            <VibeButton
+              variant="ghost"
+              size="sm"
+              onClick={handleBack}
+              className="p-2 -ml-2"
+            >
+              <ArrowLeft
+                size={18}
+                className="text-zinc-400 group-hover:text-zinc-900"
+              />
+            </VibeButton>
+            <VibeBadge variant="outline" dot>
               단계 03
-            </span>
-            <span className="text-xs font-black text-zinc-900 uppercase tracking-[0.2em]">
-              본 면접 진행
-            </span>
+            </VibeBadge>
+            <h1 className="text-xl font-black tracking-tighter uppercase">
+              실시간 면접
+            </h1>
           </div>
-        </div>
-
-        <div className="flex items-center gap-4">
-          {error && (
-            <div className="text-[11px] font-bold text-red-600 bg-red-50/50 backdrop-blur-sm px-4 py-2 rounded-xl border border-red-200/50">
-              {error}
-            </div>
-          )}
-          <button
+        }
+      >
+        <div className="flex items-center gap-2">
+          <VibeButton
+            variant="ghost"
+            size="sm"
             onClick={() => setIsSettingsOpen(true)}
-            disabled={isConnecting || isConnected}
-            className="flex items-center justify-center gap-2 px-6 h-12 bg-zinc-100 hover:bg-zinc-200 text-zinc-600 font-bold rounded-2xl transition-all shadow-sm disabled:opacity-30"
+            disabled={isConnected}
+            className="gap-2"
           >
             <Settings size={16} />
-            <span className="text-sm uppercase tracking-widest leading-none">
+            <span className="text-[10px] font-black uppercase tracking-widest">
               설정
             </span>
-          </button>
+          </VibeButton>
 
           {!isConnected ? (
-            <button
+            <VibeButton
+              variant="primary"
+              size="sm"
               onClick={() => connect(systemInstruction)}
               disabled={isConnecting}
-              className="flex items-center justify-center gap-2 px-6 h-12 bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900 font-bold rounded-2xl transition-all shadow-sm disabled:opacity-50"
+              className="gap-2 min-w-[100px]"
             >
               {isConnecting ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" />
-                  <span className="text-sm uppercase tracking-widest leading-none">
+                  <Loader2 size={14} className="animate-spin" />
+                  <span className="text-[10px] font-black uppercase tracking-widest">
                     대기 중
                   </span>
                 </>
               ) : (
                 <>
-                  <Play size={16} fill="currentColor" />
-                  <span className="text-sm uppercase tracking-widest leading-none">
+                  <Play size={14} fill="currentColor" />
+                  <span className="text-[10px] font-black uppercase tracking-widest">
                     면접 시작
                   </span>
                 </>
               )}
-            </button>
+            </VibeButton>
           ) : (
-            <button
+            <VibeButton
+              variant="danger"
+              size="sm"
               onClick={handleFinish}
-              className="flex items-center justify-center gap-2 px-6 h-12 bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900 font-bold rounded-2xl transition-all shadow-sm"
+              className="gap-2 min-w-[100px]"
             >
-              <Square size={16} fill="currentColor" />
-              <span className="text-sm uppercase tracking-widest leading-none">종료</span>
-            </button>
+              <Square size={14} fill="currentColor" />
+              <span className="text-[10px] font-black uppercase tracking-widest">
+                종료
+              </span>
+            </VibeButton>
           )}
         </div>
-      </header>
+      </VibeHeader>
 
-      {/* 2. 중앙 영역 (Main Content) */}
-      <main className="flex-1 max-w-[1400px] w-full mx-auto p-8 flex flex-col lg:flex-row gap-8 min-h-0">
-        <div className="w-full lg:w-[420px] flex flex-col gap-8 shrink-0">
-          {/* AI 면접관 카드 */}
-          <div
-            className={cn(
-              "flex-1 rounded-[40px] p-10 flex flex-col items-center justify-center transition-all duration-700 border",
-              isAiSpeaking
-                ? "bg-zinc-100 border-zinc-200 shadow-md scale-[1.02]"
-                : "bg-white/40 border-zinc-100 shadow-none",
-            )}
-          >
-            <div className="relative flex items-center justify-center w-24 h-24 overflow-visible">
-              <MicPulse
-                isActive={isAiSpeaking}
-                volume={volume}
-                color="bg-zinc-400/30"
-                autoPulse={true}
-              />
-              <div
-                className={cn(
-                  "w-24 h-24 rounded-full flex items-center justify-center relative z-10 transition-colors duration-500",
-                  isAiSpeaking
-                    ? "bg-white text-zinc-900 shadow-lg"
-                    : "bg-zinc-50 text-zinc-400",
-                )}
-              >
-                <Bot size={40} />
-              </div>
-            </div>
-            <h2
-              className="mt-8 text-3xl font-black tracking-tighter uppercase text-zinc-900"
-            >
-              AI 면접관
-            </h2>
-            <div
+      {/* 2. 중앙 영역 (VibeMain) - 컴팩트 420px */}
+      <VibeMain className="justify-center py-6 h-[calc(100vh-theme(spacing.40))] overflow-hidden">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-[420px] mx-auto h-full flex flex-col gap-6"
+        >
+          {/* 1행: 면접 카드 (Grid 2-cols) */}
+          <div className="grid grid-cols-2 gap-4 shrink-0">
+            {/* AI 면접관 카드 */}
+            <VibeCard
               className={cn(
-                "mt-4 px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.2em] border transition-all",
+                "p-6 flex flex-col items-center justify-center gap-4 transition-all duration-500 aspect-square border",
                 isAiSpeaking
-                  ? "bg-white/50 border-zinc-200 text-zinc-900 animate-pulse"
-                  : "bg-zinc-50 border-zinc-100 text-zinc-500",
+                  ? "border-zinc-900 bg-white shadow-md"
+                  : "border-zinc-200 bg-white opacity-60",
               )}
             >
-              {isAiSpeaking ? "발화 중" : "경청 중"}
-            </div>
-          </div>
-
-          {/* 지원자 카드 */}
-          <div
-            className={cn(
-              "flex-1 rounded-[40px] p-10 flex flex-col items-center justify-center transition-all duration-700 border",
-              !isAiSpeaking && isConnected
-                ? "bg-zinc-100 border-zinc-200 shadow-md scale-[1.02]"
-                : "bg-white/40 border-zinc-100 opacity-60 shadow-none",
-            )}
-          >
-            <div className="relative flex items-center justify-center w-24 h-24">
-              <MicPulse
-                isActive={isUserSpeaking}
-                volume={isUserSpeaking ? volume : 0}
-                color="bg-zinc-400/30"
+              <VibeVoicePulse
+                active={isAiSpeaking}
+                volume={volume}
+                autoPulse
+                size="compact"
               />
-              <div
-                className={cn(
-                  "w-24 h-24 rounded-full flex items-center justify-center relative z-10 transition-all",
-                  isUserSpeaking
-                    ? "bg-white text-zinc-900 shadow-lg"
-                    : "bg-zinc-50 text-zinc-300",
-                )}
-              >
-                {!isAiSpeaking && isConnected ? (
-                  <Mic size={40} />
-                ) : (
-                  <MicOff size={40} />
-                )}
+              <div className="flex flex-col items-center gap-1">
+                <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">
+                  AI 면접관
+                </span>
+                <VibeBadge variant={isAiSpeaking ? "live" : "outline"}>
+                  {isAiSpeaking ? "발화 중" : "대기 중"}
+                </VibeBadge>
               </div>
-            </div>
-            <h2 className="mt-8 text-2xl font-black tracking-tighter text-zinc-900 uppercase">
-              {userName}
-            </h2>
-            <div
+            </VibeCard>
+
+            {/* 지원자 카드 */}
+            <VibeCard
               className={cn(
-                "mt-4 px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.2em] border transition-all",
-                !isAiSpeaking && isConnected
-                  ? "bg-white/50 border-zinc-200 text-zinc-900"
-                  : "bg-zinc-50 border-zinc-100 text-zinc-300",
+                "p-6 flex flex-col items-center justify-center gap-4 transition-all duration-500 aspect-square border",
+                isUserSpeaking
+                  ? "border-zinc-900 bg-white shadow-md"
+                  : "border-zinc-200 bg-white opacity-60",
               )}
             >
-              {!isAiSpeaking && isConnected ? "발화 중" : "음소거"}
+              <VibeVoicePulse
+                active={isUserSpeaking}
+                volume={volume}
+                size="compact"
+              />
+              <div className="flex flex-col items-center gap-1">
+                <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">
+                  {userName}
+                </span>
+                <VibeBadge variant={isUserSpeaking ? "live" : "outline"}>
+                  {isUserSpeaking ? "답변 중" : "음소거"}
+                </VibeBadge>
+              </div>
+            </VibeCard>
+          </div>
+
+          {/* 2행: 면접 타임라인 (채팅 앱 스타일) */}
+          <div className="flex-1 flex flex-col overflow-hidden bg-white border border-zinc-200 shadow-sm rounded-2xl min-h-0">
+            {/* 고정 헤더 */}
+            <div className="px-4 py-3 border-b border-zinc-200 bg-zinc-50 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2">
+                <MessageSquare size={14} className="text-zinc-900" />
+                <span className="text-[10px] font-black uppercase tracking-widest text-zinc-900">
+                  면접 타임라인
+                </span>
+              </div>
+              {isUserSpeaking && (
+                <VibeButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={sendTurnEndSignal}
+                  className="h-7 px-3 text-[10px] font-black text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
+                >
+                  [ 답변 완료 ]
+                </VibeButton>
+              )}
             </div>
 
-            {isConnected && !isAiSpeaking && isUserSpeaking && (
-              <button
-                onClick={toggleUserTurn}
-                className="mt-6 px-6 py-2 text-[10px] font-black uppercase tracking-widest text-zinc-400 hover:text-zinc-900 transition-colors"
-              >
-                [ 답변 완료 ]
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* 대화 타임라인 */}
-        <div className="flex-1 bg-white/40 backdrop-blur-xl rounded-[40px] border border-zinc-100 flex flex-col overflow-hidden shadow-none">
-          <div className="p-8 border-b border-zinc-100 flex items-center justify-between bg-white/20">
-            <div className="flex items-center gap-3">
-              <MessageSquare size={18} className="text-zinc-900" />
-              <h3 className="font-black text-xs uppercase tracking-[0.2em] text-zinc-900">
-                면접 타임라인
-              </h3>
+            {/* 스크롤 영역: flex-1과 min-h-0으로 헤더 제외 나머지 영역 점유 및 내부 스크롤 활성화 */}
+            <div className="flex-1 min-h-0 w-full overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-300 scrollbar-track-zinc-100">
+              <VibeChatTimeline
+                transcript={transcript}
+                activeAiText={activeAiText}
+                activeUserText={activeUserText}
+                userName={userName}
+                transcriptEndRef={transcriptEndRef}
+              />
             </div>
           </div>
+        </motion.div>
+      </VibeMain>
 
-          <div className="flex-1 p-10 overflow-y-auto space-y-10 scroll-smooth">
-            {transcript.length === 0 && !activeAiText && !activeUserText ? (
-              <div className="h-full flex flex-col items-center justify-center">
-                <p className="text-zinc-300 text-xs font-black uppercase tracking-[0.3em] text-center leading-relaxed">
-                  면접을 시작하면
-                  <br />
-                  첫 번째 질문이 표시됩니다
-                </p>
-              </div>
-            ) : (
-              <>
-                {transcript.map((msg, idx) => (
-                  <div
-                    key={idx}
-                    className={cn(
-                      "flex gap-6 max-w-[90%]",
-                      msg.role === "user"
-                        ? "ml-auto flex-row-reverse"
-                        : "mr-auto",
-                    )}
-                  >
-                    <div
-                      className={cn(
-                        "w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-sm",
-                        msg.role === "ai"
-                          ? "bg-zinc-100 text-zinc-900"
-                          : "bg-white border border-zinc-100 text-zinc-400",
-                      )}
-                    >
-                      {msg.role === "ai" ? (
-                        <Bot size={22} />
-                      ) : (
-                        <User size={22} />
-                      )}
-                    </div>
-                    <div
-                      className={cn(
-                        "flex flex-col gap-2",
-                        msg.role === "user" && "items-end",
-                      )}
-                    >
-                      <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest px-1">
-                        {msg.role === "ai" ? "AI 면접관" : userName}
-                      </span>
-                      <div
-                        className={cn(
-                          "px-6 py-4 rounded-[24px] whitespace-pre-wrap text-[15px] font-semibold leading-relaxed shadow-sm",
-                          msg.role === "ai"
-                            ? "bg-zinc-100 text-zinc-900 rounded-tl-none border border-zinc-200"
-                            : "bg-white border border-zinc-100 text-zinc-800 rounded-tr-none",
-                        )}
-                      >
-                        {msg.text}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                {(isAiSpeaking || activeAiText) && (
-                  <div className="flex gap-6 max-w-[90%] mr-auto">
-                    <div className="w-10 h-10 rounded-2xl bg-zinc-100 text-zinc-900 flex items-center justify-center shrink-0 shadow-sm animate-pulse border border-zinc-200">
-                      <Bot size={22} />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest px-1">
-                        AI 면접관
-                      </span>
-                      <div className="px-6 py-4 rounded-[24px] bg-zinc-100 text-zinc-900 rounded-tl-none shadow-md border border-zinc-200">
-                        {activeAiText || "처리 중..."}
-                      </div>
-                    </div>
-                  </div>
-                )}
-                {activeUserText && (
-                  <div className="flex gap-6 max-w-[90%] ml-auto flex-row-reverse">
-                    <div className="w-10 h-10 rounded-2xl bg-white text-zinc-400 flex items-center justify-center shrink-0 border border-zinc-200 border-dashed">
-                      <User size={22} />
-                    </div>
-                    <div className="flex flex-col gap-2 items-end">
-                      <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest px-1">
-                        {userName}
-                      </span>
-                      <div className="px-6 py-4 rounded-[24px] bg-white border-2 border-zinc-200 border-dashed text-zinc-900 rounded-tr-none">
-                        {activeUserText}
-                      </div>
-                    </div>
-                  </div>
-                )}
-                <div ref={transcriptEndRef} />
-              </>
-            )}
-          </div>
+      <VibeFooter>
+        AI Interview Program • Protocol Minimal Gray v1.5 • 2026
+      </VibeFooter>
+
+      {/* 설정 다이얼로그 (VibeDialog 적용) */}
+      <VibeDialog
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        title="면접 시스템 설정"
+        className="max-w-2xl"
+        footer={
+          <VibeButton
+            variant="primary"
+            fullWidth
+            size="lg"
+            onClick={() => setIsSettingsOpen(false)}
+          >
+            설정 저장 및 닫기
+          </VibeButton>
+        }
+      >
+        <div className="py-4 space-y-4">
+          <label className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] pl-1">
+            시스템 지시문 (System Instruction)
+          </label>
+          <textarea
+            value={systemInstruction}
+            onChange={(e) => setSystemInstruction(e.target.value)}
+            className="w-full h-64 p-6 bg-zinc-50 border border-zinc-100 rounded-3xl focus:border-zinc-900 focus:bg-white outline-none resize-none text-sm font-semibold leading-relaxed text-zinc-800 transition-all"
+          />
         </div>
-      </main>
-
-      {/* 3. 하단 영역 (Footer) */}
-      <footer className="py-6 border-t border-zinc-100 bg-white/50 shrink-0">
-        <p className="text-[10px] font-black text-zinc-400 text-center tracking-[0.3em] uppercase opacity-40">
-          전문 AI 면접 프로토콜 • 2026
-        </p>
-      </footer>
-
-      {/* 설정 모달 */}
-      <AnimatePresence>
-        {isSettingsOpen && (
-          <div className="fixed inset-0 bg-zinc-950/40 backdrop-blur-md flex items-center justify-center z-50 p-6">
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="bg-white rounded-[40px] shadow-[0_40px_100px_rgba(0,0,0,0.3)] w-full max-w-2xl overflow-hidden border border-zinc-200/50"
-            >
-              <div className="px-10 py-8 border-b border-zinc-100 flex justify-between items-center">
-                <h3 className="font-black text-xl flex items-center gap-3 text-zinc-900 uppercase tracking-tighter">
-                  <Settings size={24} /> 설정
-                </h3>
-                <button
-                  onClick={() => setIsSettingsOpen(false)}
-                  className="hover:bg-zinc-100 p-3 rounded-full transition-colors"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-              <div className="p-10">
-                <label className="block text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] mb-4">
-                  시스템 프롬프트 (System Instruction)
-                </label>
-                <textarea
-                  value={systemInstruction}
-                  onChange={(e) => setSystemInstruction(e.target.value)}
-                  className="w-full h-72 p-8 bg-zinc-50 border-2 border-zinc-100 rounded-[32px] focus:border-zinc-900 focus:bg-white outline-none resize-none text-[15px] font-semibold leading-relaxed text-zinc-800 transition-all shadow-inner"
-                />
-              </div>
-              <div className="px-10 py-8 bg-zinc-50/50 flex justify-end">
-                <button
-                  onClick={() => setIsSettingsOpen(false)}
-                  className="px-12 py-4 bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900 font-bold rounded-2xl transition-all shadow-sm uppercase tracking-widest text-xs"
-                >
-                  변경 사항 저장
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-    </div>
+      </VibeDialog>
+    </VibeLayout>
   );
 };

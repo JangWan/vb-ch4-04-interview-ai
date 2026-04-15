@@ -124,9 +124,9 @@ export const interviewResults = sqliteTable("interview_results", {
 히어로 섹션을 제외한 모든 서비스 화면은 카드 테두리를 제거한 개방형 레이아웃을 사용하며, 화면 간의 시각적 연속성을 위해 컨텐츠 폭을 통일합니다.
 
 - **Header**: `bg-white/80`, `backdrop-blur-md`, `border-b`. 모든 헤더는 '단계 배지'와 '페이지 제목'을 `items-center gap-3`으로 가로 배치하여 시각적 수평선과 일관성을 유지합니다.
-- **Main (Sizing)**: 
-    - **Standard (Wide)**: `max-w-3xl` 또는 `max-w-[1400px]`.
-    - **Compact (Mobile-First)**: `max-w-[420px]`. 지원자 등록(`EntryScreen`)과 장치 점검(`PrepScreen`) 등 핵심 입력 단계에서는 **420px** 폭을 표준으로 사용하여 모바일 전환 시에도 일관된 UI 비율을 유지합니다.
+- **Main (Sizing)**:
+  - **Standard (Wide)**: `max-w-3xl` 또는 `max-w-[1400px]`.
+  - **Compact (Mobile-First)**: `max-w-[420px]`. 지원자 등록(`EntryScreen`)과 장치 점검(`PrepScreen`) 등 핵심 입력 단계에서는 **420px** 폭을 표준으로 사용하여 모바일 전환 시에도 일관된 UI 비율을 유지합니다.
 - **Footer**: `text-[10px]`, `tracking-[0.4em]`, 하단 메타데이터 표기.
 
 ### 6.4 공통 UI 컴포넌트 (`src/components/ui/`)
@@ -138,44 +138,46 @@ export const interviewResults = sqliteTable("interview_results", {
 - **VibeCard**: 정보 구획용 컨테이너. 변형(Default, Elevated, Active)을 통해 시각적 위계(Hierarchy) 조절.
 - **VibeBadge**: 상태 및 메타데이터 표시. 변형(Default, Live, Warning, Error, Outline) 및 실시간 펄스 도트(`dot`) 옵션 지원. `outline` 변형은 흰색 배경 가독성을 위해 `zinc-500` 컬러를 유지합니다.
 - **VibeDialog**: 표준 모달 다이얼로그. `AnimatePresence` 기반의 진입/퇴장 애니메이션과 Glassmorphism 배경 제공.
-    - **Sizing**: 목적에 따라 `Compact(max-w-sm)`와 `Standard(max-w-2xl)`로 구분합니다. 단순 확인용은 `Compact`를 권장합니다.
-    - **Action Rule**: 우측 상단 닫기(X) 버튼은 '단순 닫기' 기능만 수행하며, 다음 단계 이동 등의 '핵심 액션'은 반드시 푸터 버튼을 통해 수행합니다.
+  - **Sizing**: 목적에 따라 `Compact(max-w-sm)`와 `Standard(max-w-2xl)`로 구분합니다. 단순 확인용은 `Compact`를 권장합니다.
+  - **Action Rule**: 우측 상단 닫기(X) 버튼은 '단순 닫기' 기능만 수행하며, 다음 단계 이동 등의 '핵심 액션'은 반드시 푸터 버튼을 통해 수행합니다.
 - **VibeKeypad**: 갤럭시 One UI 스타일의 숫자 입력기. `VibeButton`과 조합되어 모바일 기기 사용성 극대화.
 - **VibeVisualizer**: 볼륨값(`volume`)에 실시간 반응하는 시각화 컴포넌트. `visualizerStyles`를 통해 세로/가로 레이아웃을 모두 지원합니다.
-    - **VibeEqualizer**: 중앙에서 상하 대칭으로 확장되는 수직 막대기 형태. 표준 장치 점검 및 인터뷰 화면에 사용됩니다.
-    - **VibeHorizontalEqualizer**: 중앙에서 좌우로 확장되는 수평 막대기 형태. 공간이 협소하거나 가로형 디자인이 필요한 레이아웃에 최적화되어 있습니다.
-    - **VibeVoicePulse**: 원형 파동(Ripple)이 퍼져나가는 보이스 반응형 UI. AI 및 사용자 발화 시 시각적 피드백 제공.
+  - **VibeEqualizer**: 중앙에서 상하 대칭으로 확장되는 수직 막대기 형태. 표준 장치 점검 및 인터뷰 화면에 사용됩니다.
+  - **VibeHorizontalEqualizer**: 중앙에서 좌우로 확장되는 수평 막대기 형태. 공간이 협소하거나 가로형 디자인이 필요한 레이아웃에 최적화되어 있습니다.
+  - **VibeVoicePulse**: 원형 파동(Ripple)이 퍼져나가는 보이스 반응형 UI. AI 및 사용자 발화 시 시각적 피드백 제공.
 - **VibeLayout**: 프로젝트 전체의 시각적 일관성을 위한 표준 레이아웃 시스템. `VibeLayout`(루트 컨테이너), `VibeHeader`(타이틀 및 액션 영역 분리), `VibeMain`(컨텐츠), `VibeFooter`(메타데이터)로 구성됩니다. 모든 서비스 화면은 반드시 `VibeLayout`을 최상위에 배치하여 배경색과 레이아웃 흐름을 통일합니다.
 
 ### 6.5 Spacing & Rhythm (여백 정책)
 
 화면 밀도와 컨텐츠 양에 따라 유연한 여백 시스템을 적용하여 스크롤 발생을 최소화하고 일관된 리듬을 유지합니다.
 
-- **Section Gap**: 
-    - **Standard**: 48px(`space-y-12`)
-    - **Compact (Dense)**: 32px(`space-y-8`). `EntryScreen` 및 `PrepScreen`과 같이 한 화면에 모든 정보를 담아야 하는 경우 이 규격을 적용합니다.
-- **Component Inner Gap**: 
-    - **Default**: 24px(`space-y-6`) 또는 16px(`space-y-4`)
-    - **Tight**: 12px(`gap-3`) 또는 8px(`gap-2`). 버튼과 보조 텍스트 사이 등 밀접한 관계의 요소에 사용합니다.
-- **Main Padding**: 
-    - **Standard**: `py-12`(48px)
-    - **Compact/Center**: `py-8`(32px). 중앙 집중형 레이아웃(`VibeMain` + `justify-center`)에서 시각적 균형과 스크롤 방지를 위해 사용합니다.
+- **Section Gap**:
+  - **Standard**: 48px(`space-y-12`)
+  - **Compact (Dense)**: 32px(`space-y-8`). `EntryScreen` 및 `PrepScreen`과 같이 한 화면에 모든 정보를 담아야 하는 경우 이 규격을 적용합니다.
+- **Component Inner Gap**:
+  - **Default**: 24px(`space-y-6`) 또는 16px(`space-y-4`)
+  - **Tight**: 12px(`gap-3`) 또는 8px(`gap-2`). 버튼과 보조 텍스트 사이 등 밀접한 관계의 요소에 사용합니다.
+- **Main Padding**:
+  - **Standard**: `py-12`(48px)
+  - **Compact/Center**: `py-8`(32px). 중앙 집중형 레이아웃(`VibeMain` + `justify-center`)에서 시각적 균형과 스크롤 방지를 위해 사용합니다.
 
 ### 6.6 단계별 레이아웃 패턴 (Screen Specific Patterns)
 
 화면 간의 인지적 일관성을 위해 유사한 기능적 요소는 동일한 배치 패턴을 공유합니다.
 
-- **PrepScreen (장치 점검) 패턴**: 
-    - **대칭적 구조**: 왼쪽(`DeviceCheck`)과 오른쪽(`PrepGuide`)은 동일한 상단 헤더 패턴과 컨텐츠 높이를 공유합니다.
-    - **상단 배지 통일**: 오른쪽 가이드의 "완료 상태" 배지와 대응되도록, 왼쪽 장치 점검 영역 상단에도 "마이크 상태"를 표시하는 배지를 배치하여 시각적 균형을 맞춥니다.
-    - **수직 정렬**: [상단 상태 배지] -> [중앙 컨텐츠(비주얼라이저/리스트)] 순서의 수직 레이아웃을 유지합니다.
-
+- **PrepScreen (장치 점검) 패턴**:
+  - **대칭적 구조**: 왼쪽(`DeviceCheck`)과 오른쪽(`PrepGuide`)은 동일한 상단 헤더 패턴과 컨텐츠 높이를 공유합니다.
+  - **상단 배지 통일**: 오른쪽 가이드의 "완료 상태" 배지와 대응되도록, 왼쪽 장치 점검 영역 상단에도 "마이크 상태"를 표시하는 배지를 배치하여 시각적 균형을 맞춥니다.
+  - **수직 정렬**: [상단 상태 배지] -> [중앙 컨텐츠(비주얼라이저/리스트)] 순서의 수직 레이아웃을 유지합니다.
 - **InterviewScreen (실시간 면접) 패턴**:
-    - **2열 컴팩트 카드**: 420px 폭 내에서 AI 면접관과 지원자 카드를 `grid-cols-2` 가로 배치로 유지하여 시각적 대조를 극대화합니다.
-    - **보이스 포커스**: 각 카드 내부에는 `Compact` 사이즈의 `VibeVoicePulse`를 배치하며, 발화 중인 대상의 카드를 강조(Highlight)하여 현재 상태를 직관적으로 전달합니다.
-    - **아이콘 기반 타임라인**: 좁은 폭을 고려하여 사용자 이름 대신 `Bot`/`User` 아이콘과 말풍선 위주의 콤팩트 디자인을 적용합니다. 
-    - **채팅형 정렬**: AI 응답은 왼쪽, 지원자 발화는 오른쪽으로 배치하여 대화 흐름의 가독성을 높입니다.
-    - **스크롤 격리**: `VibeMain`의 전체 스크롤을 방지하고, 타임라인 영역 내부에서만 스크롤이 발생하도록 제한하여 PC 화면에서의 사용성을 최적화합니다.
+  - **2열 컴팩트 카드**: 420px 폭 내에서 AI 면접관과 지원자 카드를 `grid-cols-2` 가로 배치로 유지하여 시각적 대조를 극대화합니다.
+    - **카드 외형**: `bg-white` 배경에 `border-zinc-200` 및 미세한 그림자(`shadow-sm`)를 적용하여 견고한 스타일을 확보합니다.
+    - **상태 변화**: 발화 중인 카드는 `border-zinc-900 shadow-md`를, 대기 중인 카드는 `opacity-60`을 적용하여 현재 활성 상태를 즉각적으로 인지시킵니다.
+  - **보이스 포커스**: 각 카드 내부에는 `Compact` 사이즈의 `VibeVoicePulse`를 배치합니다.
+  - **아이콘 기반 타임라인**: 좁은 폭을 고려하여 사용자 이름 대신 `Bot`/`User` 아이콘과 말풍선 위주의 콤팩트 디자인을 적용합니다.
+  - **채팅형 정렬**: AI 응답은 왼쪽, 지원자 발화는 오른쪽으로 배치합니다. 타임라인 카드는 `bg-white` 배경에 `border-zinc-200`을 적용하여 배경(`zinc-50`)과의 대비를 명확히 합니다.
+  - **스크롤 격리**: `VibeMain`의 전체 스크롤을 방지하고, 타임라인 영역 내부에서만 스크롤이 발생하도록 제한하여 PC 화면에서의 사용성을 최적화합니다.
+
 ---
 
 ## 7. 기능 구현 로드맵 및 단계별 상세 가이드
@@ -222,15 +224,22 @@ export const interviewResults = sqliteTable("interview_results", {
 **목표**: 지원자 식별부터 면접 종료 후 데이터 영구 보관까지의 전체 파이프라인 구축.
 
 1. **스키마 고도화 (Refining Schema)**:
-  - `src/lib/db/schema.ts` 수정: `users` 테이블에 `name` 필드 추가, `interviewResults`에 `evaluation` 필드 추가.
-  - `drizzle-kit push`를 통해 SQLite DB 구조 업데이트.
-2. **지원자 등록/조회 API 구현**:
-  - `POST /api/users`: 키패드로 입력받은 이름과 전화번호를 기반으로 신규 등록하거나 기존 ID를 반환하는 로직 구현.
-3. **면접 데이터 저장 로직**:
-  - `useGeminiLive` 훅의 `transcript` 상태(대화 목록)를 JSON 문자열로 변환하는 유틸리티 작성.
-  - 면접 종료(`onEnd`) 시점에 `POST /api/interviews/save`를 호출하여 전체 대화 내역 저장.
-4. **Step 7 대비 설계**:
-  - 저장 시 `score`와 `evaluation`은 우선 `null`로 저장하되, 7단계에서 동일한 `id`의 레코드를 `UPDATE` 할 수 있도록 설계.
+
+- `src/lib/db/schema.ts` 수정: `users` 테이블에 `name` 필드 추가, `interviewResults`에 `evaluation` 필드 추가.
+- `drizzle-kit push`를 통해 SQLite DB 구조 업데이트.
+
+1. **지원자 등록/조회 API 구현**:
+
+- `POST /api/users`: 키패드로 입력받은 이름과 전화번호를 기반으로 신규 등록하거나 기존 ID를 반환하는 로직 구현.
+
+1. **면접 데이터 저장 로직**:
+
+- `useGeminiLive` 훅의 `transcript` 상태(대화 목록)를 JSON 문자열로 변환하는 유틸리티 작성.
+- 면접 종료(`onEnd`) 시점에 `POST /api/interviews/save`를 호출하여 전체 대화 내역 저장.
+
+1. **Step 7 대비 설계**:
+
+- 저장 시 `score`와 `evaluation`은 우선 `null`로 저장하되, 7단계에서 동일한 `id`의 레코드를 `UPDATE` 할 수 있도록 설계.
 
 ### **[예정] 7단계: AI 종합 평가 및 피드백 생성**
 
