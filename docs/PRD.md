@@ -121,10 +121,12 @@ export const interviewResults = sqliteTable("interview_results", {
 
 ### 6.3 오픈형 레이아웃 구조 (Open Layout Standard)
 
-히어로 섹션을 제외한 모든 서비스 화면은 카드 테두리를 제거한 개방형 레이아웃을 사용합니다.
+히어로 섹션을 제외한 모든 서비스 화면은 카드 테두리를 제거한 개방형 레이아웃을 사용하며, 화면 간의 시각적 연속성을 위해 컨텐츠 폭을 통일합니다.
 
 - **Header**: `bg-white/80`, `backdrop-blur-md`, `border-b`. 모든 헤더는 '단계 배지'와 '페이지 제목'을 `items-center gap-3`으로 가로 배치하여 시각적 수평선과 일관성을 유지합니다.
-- **Main**: `max-w-3xl`(표준) 또는 `max-w-[1400px]`(와이드), 중앙 배치.
+- **Main (Sizing)**: 
+    - **Standard (Wide)**: `max-w-3xl` 또는 `max-w-[1400px]`.
+    - **Compact (Mobile-First)**: `max-w-[420px]`. 지원자 등록(`EntryScreen`)과 장치 점검(`PrepScreen`) 등 핵심 입력 단계에서는 **420px** 폭을 표준으로 사용하여 모바일 전환 시에도 일관된 UI 비율을 유지합니다.
 - **Footer**: `text-[10px]`, `tracking-[0.4em]`, 하단 메타데이터 표기.
 
 ### 6.4 공통 UI 컴포넌트 (`src/components/ui/`)
@@ -139,19 +141,41 @@ export const interviewResults = sqliteTable("interview_results", {
     - **Sizing**: 목적에 따라 `Compact(max-w-sm)`와 `Standard(max-w-2xl)`로 구분합니다. 단순 확인용은 `Compact`를 권장합니다.
     - **Action Rule**: 우측 상단 닫기(X) 버튼은 '단순 닫기' 기능만 수행하며, 다음 단계 이동 등의 '핵심 액션'은 반드시 푸터 버튼을 통해 수행합니다.
 - **VibeKeypad**: 갤럭시 One UI 스타일의 숫자 입력기. `VibeButton`과 조합되어 모바일 기기 사용성 극대화.
-- **VibeVisualizer**: 볼륨값(`volume`)에 실시간 반응하는 시각화 컴포넌트.
-    - **VibeEqualizer**: 중앙에서 상하 대칭으로 확장되는 싱글 막대기 형태.
-    - **VibeVoicePulse**: 원형 파동(Ripple)이 퍼져나가는 보이스 반응형 UI.
-- **VibeLayout**: `VibeHeader`, `VibeMain`, `VibeFooter`로 구성된 표준 레이아웃 스켈레톤.
+- **VibeVisualizer**: 볼륨값(`volume`)에 실시간 반응하는 시각화 컴포넌트. `visualizerStyles`를 통해 세로/가로 레이아웃을 모두 지원합니다.
+    - **VibeEqualizer**: 중앙에서 상하 대칭으로 확장되는 수직 막대기 형태. 표준 장치 점검 및 인터뷰 화면에 사용됩니다.
+    - **VibeHorizontalEqualizer**: 중앙에서 좌우로 확장되는 수평 막대기 형태. 공간이 협소하거나 가로형 디자인이 필요한 레이아웃에 최적화되어 있습니다.
+    - **VibeVoicePulse**: 원형 파동(Ripple)이 퍼져나가는 보이스 반응형 UI. AI 및 사용자 발화 시 시각적 피드백 제공.
+- **VibeLayout**: 프로젝트 전체의 시각적 일관성을 위한 표준 레이아웃 시스템. `VibeLayout`(루트 컨테이너), `VibeHeader`(타이틀 및 액션 영역 분리), `VibeMain`(컨텐츠), `VibeFooter`(메타데이터)로 구성됩니다. 모든 서비스 화면은 반드시 `VibeLayout`을 최상위에 배치하여 배경색과 레이아웃 흐름을 통일합니다.
 
 ### 6.5 Spacing & Rhythm (여백 정책)
 
-화면 밀도와 컨텐츠 양에 따라 유연한 여백 시스템을 적용하여 스크롤 발생을 최소화합니다.
+화면 밀도와 컨텐츠 양에 따라 유연한 여백 시스템을 적용하여 스크롤 발생을 최소화하고 일관된 리듬을 유지합니다.
 
-- **Section Gap**: 표준 48px(`space-y-12`)를 사용하되, 입력 폼이 많은 화면에서는 32px(`space-y-8`)로 축소하여 한 화면에 노출.
-- **Component Inner Gap**: 요소 간 간격은 24px(`space-y-6`) 또는 16px(`space-y-4`)를 권장.
-- **Main Padding**: `VibeMain`의 기본 상하 여백은 `py-12`(48px)이나, 중앙 집중형 레이아웃에서는 `py-8`(32px)과 `justify-center`를 조합하여 시각적 균형 확보.
+- **Section Gap**: 
+    - **Standard**: 48px(`space-y-12`)
+    - **Compact (Dense)**: 32px(`space-y-8`). `EntryScreen` 및 `PrepScreen`과 같이 한 화면에 모든 정보를 담아야 하는 경우 이 규격을 적용합니다.
+- **Component Inner Gap**: 
+    - **Default**: 24px(`space-y-6`) 또는 16px(`space-y-4`)
+    - **Tight**: 12px(`gap-3`) 또는 8px(`gap-2`). 버튼과 보조 텍스트 사이 등 밀접한 관계의 요소에 사용합니다.
+- **Main Padding**: 
+    - **Standard**: `py-12`(48px)
+    - **Compact/Center**: `py-8`(32px). 중앙 집중형 레이아웃(`VibeMain` + `justify-center`)에서 시각적 균형과 스크롤 방지를 위해 사용합니다.
 
+### 6.6 단계별 레이아웃 패턴 (Screen Specific Patterns)
+
+화면 간의 인지적 일관성을 위해 유사한 기능적 요소는 동일한 배치 패턴을 공유합니다.
+
+- **PrepScreen (장치 점검) 패턴**: 
+    - **대칭적 구조**: 왼쪽(`DeviceCheck`)과 오른쪽(`PrepGuide`)은 동일한 상단 헤더 패턴과 컨텐츠 높이를 공유합니다.
+    - **상단 배지 통일**: 오른쪽 가이드의 "완료 상태" 배지와 대응되도록, 왼쪽 장치 점검 영역 상단에도 "마이크 상태"를 표시하는 배지를 배치하여 시각적 균형을 맞춥니다.
+    - **수직 정렬**: [상단 상태 배지] -> [중앙 컨텐츠(비주얼라이저/리스트)] 순서의 수직 레이아웃을 유지합니다.
+
+- **InterviewScreen (실시간 면접) 패턴**:
+    - **2열 컴팩트 카드**: 420px 폭 내에서 AI 면접관과 지원자 카드를 `grid-cols-2` 가로 배치로 유지하여 시각적 대조를 극대화합니다.
+    - **보이스 포커스**: 각 카드 내부에는 `Compact` 사이즈의 `VibeVoicePulse`를 배치하며, 발화 중인 대상의 카드를 강조(Highlight)하여 현재 상태를 직관적으로 전달합니다.
+    - **아이콘 기반 타임라인**: 좁은 폭을 고려하여 사용자 이름 대신 `Bot`/`User` 아이콘과 말풍선 위주의 콤팩트 디자인을 적용합니다. 
+    - **채팅형 정렬**: AI 응답은 왼쪽, 지원자 발화는 오른쪽으로 배치하여 대화 흐름의 가독성을 높입니다.
+    - **스크롤 격리**: `VibeMain`의 전체 스크롤을 방지하고, 타임라인 영역 내부에서만 스크롤이 발생하도록 제한하여 PC 화면에서의 사용성을 최적화합니다.
 ---
 
 ## 7. 기능 구현 로드맵 및 단계별 상세 가이드
