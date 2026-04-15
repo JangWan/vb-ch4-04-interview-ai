@@ -56,7 +56,7 @@ export default function DesignSystemPage() {
           <VibeBadge variant="live" dot>
             System Live
           </VibeBadge>
-          <VibeBadge variant="primary">v0.37.2</VibeBadge>
+          <VibeBadge variant="outline">v0.37.2</VibeBadge>
         </div>
       </VibeHeader>
 
@@ -422,7 +422,7 @@ export default function DesignSystemPage() {
                     </p>
                   </div>
                   <div className="bg-white p-12 rounded-[40px] border border-zinc-100 flex flex-col items-center justify-center gap-8 shadow-inner">
-                    <VibeEqualizer volume={volume} count={16} />
+                    <VibeEqualizer volume={volume} />
                     <p className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400">
                       Equalizer
                     </p>

@@ -33,10 +33,12 @@ import { VibeChatTimeline } from "@/components/ui/vibe-chat-timeline";
  */
 export const InterviewScreen = ({
   userName,
+  interviewId,
   onEnd,
   onBack,
 }: {
   userName: string;
+  interviewId: number;
   onEnd: () => void;
   onBack: () => void;
 }) => {
@@ -55,6 +57,9 @@ export const InterviewScreen = ({
   } = useGeminiLive();
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [startTime, setStartTime] = useState<Date | null>(null);
+  const [isFinishing, setIsFinishing] = useState(false);
+  
   const [systemInstruction, setSystemInstruction] = useState(
     `Role: 15년 차 시니어 소프트웨어 엔지니어 겸 기술 면접관\n\n지원자 이름: ${userName}\n\n` +
       "[필수 동작 규칙: 답변 누락 체크]\n" +
@@ -75,16 +80,63 @@ export const InterviewScreen = ({
     if (transcriptEndRef.current) {
       transcriptEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  }, [transcript, activeAiText, activeUserText]);
+    
+    // 대화 발생 시 로컬 스토리지 백업
+    if (transcript.length > 0) {
+      localStorage.setItem(`transcript_${interviewId}`, JSON.stringify(transcript));
+    }
+  }, [transcript, activeAiText, activeUserText, interviewId]);
 
   const isUserSpeaking = !isAiSpeaking && isConnected;
 
-  const handleFinish = () => {
+  const handleConnect = async () => {
+    const now = new Date();
+    setStartTime(now);
+    
+    // DB에 시작 시각 업데이트
+    try {
+      await fetch(`/api/interviews/${interviewId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ startTime: now.toISOString() }),
+      });
+    } catch (e) {
+      console.error("Failed to update startTime:", e);
+    }
+
+    connect(systemInstruction);
+  };
+
+  const handleFinish = async () => {
     if (
       confirm("면접을 종료하시겠습니까? 지금까지의 대화 내용이 저장됩니다.")
     ) {
-      disconnect();
-      //onEnd();
+      try {
+        setIsFinishing(true);
+        disconnect();
+        
+        const now = new Date();
+        
+        // 최종 데이터 저장
+        const res = await fetch(`/api/interviews/${interviewId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            endTime: now.toISOString(),
+            transcript: transcript,
+          }),
+        });
+
+        if (!res.ok) throw new Error("최종 저장에 실패했습니다.");
+
+        // 로컬 백업 삭제
+        localStorage.removeItem(`transcript_${interviewId}`);
+        onEnd();
+      } catch (error) {
+        alert(error instanceof Error ? error.message : "저장 중 오류가 발생했습니다.");
+      } finally {
+        setIsFinishing(false);
+      }
     }
   };
 
@@ -143,7 +195,7 @@ export const InterviewScreen = ({
             <VibeButton
               variant="primary"
               size="sm"
-              onClick={() => connect(systemInstruction)}
+              onClick={handleConnect}
               disabled={isConnecting}
               className="gap-2 !h-9 px-4 min-w-[110px] flex-none shadow-none"
             >

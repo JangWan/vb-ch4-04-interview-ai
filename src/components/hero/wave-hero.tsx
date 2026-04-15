@@ -120,7 +120,14 @@ function InteractiveWave({
 
   return (
     <motion.div
-      style={{ x, y, rotate }}
+      style={{ 
+        x, 
+        y, 
+        rotate,
+        width: `${450 + index * 160}px`,
+        height: `${450 + index * 160}px`,
+        borderRadius: `${43 + index * 1.5}%`,
+      }}
       animate={{
         scale: [1, 1.05 + index * 0.02, 1],
         opacity: [0.08, 0.15, 0.08],
@@ -134,11 +141,6 @@ function InteractiveWave({
         "absolute border border-zinc-400/15 bg-white/5 backdrop-blur-[8px] shadow-[0_8px_32px_rgba(0,0,0,0.02)] transition-colors duration-700",
         className,
       )}
-      style={{
-        width: `${450 + index * 160}px`,
-        height: `${450 + index * 160}px`,
-        borderRadius: `${43 + index * 1.5}%`,
-      }}
     />
   );
 }

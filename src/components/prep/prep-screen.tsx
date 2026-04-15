@@ -14,8 +14,11 @@ import {
 import { VibeBadge } from "@/components/ui/vibe-badge";
 import { VibeButton } from "@/components/ui/vibe-button";
 
+import { type DeviceCheck as DeviceCheckStatus } from "@/types";
+
 interface PrepScreenProps {
-  onStart: () => void;
+  userId: number;
+  onStart: (interviewId: number) => void;
   onBack: () => void;
 }
 
@@ -23,11 +26,35 @@ interface PrepScreenProps {
  * 3단계: 장치 점검 및 준비 화면 (Vibe Re-Design)
  * 수직 이퀄라이저와 가이드 체크리스트를 최적화된 비율로 배치합니다.
  */
-export const PrepScreen = ({ onStart, onBack }: PrepScreenProps) => {
+export const PrepScreen = ({ userId, onStart, onBack }: PrepScreenProps) => {
   const [isDeviceReady, setIsDeviceReady] = useState(false);
   const [isGuideChecked, setIsGuideChecked] = useState(false);
+  const [deviceStatus, setDeviceStatus] = useState<DeviceCheckStatus | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const canStart = isDeviceReady && isGuideChecked;
+  const canStart = isDeviceReady && isGuideChecked && !isSubmitting;
+
+  const handleStart = async () => {
+    if (!canStart || !deviceStatus) return;
+
+    try {
+      setIsSubmitting(true);
+      const res = await fetch("/api/interviews/init", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, deviceCheck: deviceStatus }),
+      });
+
+      if (!res.ok) throw new Error("면접 세션 생성에 실패했습니다.");
+
+      const session = await res.json();
+      onStart(session.id);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "오류가 발생했습니다.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <VibeLayout>
@@ -67,7 +94,10 @@ export const PrepScreen = ({ onStart, onBack }: PrepScreenProps) => {
           <div className="flex flex-col gap-6">
             {/* 상단: 장치 점검 (중앙 정렬 최적화) */}
             <div className="w-full">
-              <DeviceCheck onReady={setIsDeviceReady} />
+              <DeviceCheck 
+                onStatusChange={setDeviceStatus} 
+                onReady={setIsDeviceReady} 
+              />
             </div>
 
             {/* 하단: 준비 가이드 (리스트 형태) */}
@@ -79,7 +109,7 @@ export const PrepScreen = ({ onStart, onBack }: PrepScreenProps) => {
           {/* 하단 핵심 액션 (CTA) - EntryScreen과 동일한 리듬 */}
           <div className="flex flex-col items-center gap-3 pt-4">
             <VibeButton
-              onClick={onStart}
+              onClick={handleStart}
               disabled={!canStart}
               variant={canStart ? "primary" : "secondary"}
               size="lg"
@@ -87,12 +117,14 @@ export const PrepScreen = ({ onStart, onBack }: PrepScreenProps) => {
               className="h-16 text-lg group relative overflow-hidden"
             >
               <div className="flex items-center gap-4 z-10">
-                면접 시작하기
-                <ArrowRight
-                  className={`w-6 h-6 transition-transform duration-500 ${
-                    canStart ? "translate-x-1" : "-translate-x-2 opacity-0"
-                  }`}
-                />
+                {isSubmitting ? "준비 중..." : "면접 시작하기"}
+                {!isSubmitting && (
+                  <ArrowRight
+                    className={`w-6 h-6 transition-transform duration-500 ${
+                      canStart ? "translate-x-1" : "-translate-x-2 opacity-0"
+                    }`}
+                  />
+                )}
               </div>
             </VibeButton>
 

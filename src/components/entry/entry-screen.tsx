@@ -16,7 +16,7 @@ import {
 import { ArrowLeft, CheckCircle2, User, Smartphone } from "lucide-react";
 
 interface EntryScreenProps {
-  onNext: (name: string) => void;
+  onNext: (userId: number, name: string) => void;
   onBack: () => void;
 }
 
@@ -27,6 +27,8 @@ export function EntryScreen({ onNext, onBack }: EntryScreenProps) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("010-");
   const [isSuccess, setIsSuccess] = useState(false);
+  const [userId, setUserId] = useState<number | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const formatPhoneNumber = (digits: string) => {
     let val = digits.replace(/\D/g, "");
@@ -53,11 +55,26 @@ export function EntryScreen({ onNext, onBack }: EntryScreenProps) {
     setPhone(formatPhoneNumber(currentDigits.slice(0, -1)));
   }, [phone]);
 
-  const handleSubmit = useCallback(() => {
+  const handleSubmit = useCallback(async () => {
     if (name.length > 0 && phone.length === 13) {
-      const userData = { name, phone };
-      localStorage.setItem("interview_user", JSON.stringify(userData));
-      setIsSuccess(true);
+      try {
+        setIsSubmitting(true);
+        const res = await fetch("/api/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, phoneNumber: phone }),
+        });
+
+        if (!res.ok) throw new Error("등록에 실패했습니다.");
+
+        const user = await res.json();
+        setUserId(user.id);
+        setIsSuccess(true);
+      } catch (error) {
+        alert(error instanceof Error ? error.message : "등록 중 오류가 발생했습니다.");
+      } finally {
+        setIsSubmitting(false);
+      }
     } else if (name.length === 0) {
       alert("성함을 입력해주세요.");
     } else {
@@ -176,7 +193,7 @@ export function EntryScreen({ onNext, onBack }: EntryScreenProps) {
             variant="primary"
             fullWidth
             size="lg"
-            onClick={() => onNext(name)}
+            onClick={() => userId && onNext(userId, name)}
           >
             면접 환경 체크 단계로 이동
           </VibeButton>

@@ -6,7 +6,10 @@ import { Mic, MicOff, CheckCircle2, AlertCircle } from "lucide-react";
 import { VibeHorizontalEqualizer } from "@/components/ui/vibe-visualizer";
 import { VibeBadge } from "@/components/ui/vibe-badge";
 
+import { type DeviceCheck as DeviceCheckStatus } from "@/types";
+
 interface DeviceCheckProps {
+  onStatusChange: (status: DeviceCheckStatus) => void;
   onReady: (isReady: boolean) => void;
 }
 
@@ -14,7 +17,7 @@ interface DeviceCheckProps {
  * 장치 점검 컴포넌트 (Compact Version)
  * 마이크 권한을 요청하고 가로형 이퀄라이저를 통해 입력을 시각화합니다.
  */
-export const DeviceCheck = ({ onReady }: DeviceCheckProps) => {
+export const DeviceCheck = ({ onStatusChange, onReady }: DeviceCheckProps) => {
   const [permission, setPermission] = useState<
     "pending" | "granted" | "denied"
   >("pending");
@@ -49,11 +52,12 @@ export const DeviceCheck = ({ onReady }: DeviceCheckProps) => {
         if (!analyserRef.current) return;
         analyserRef.current.getByteFrequencyData(dataArray);
 
-        let sum = 0;
+        let sum = 0; sum = sum; // Avoid unused variable if sum is used differently
+        let total = 0;
         for (let i = 0; i < bufferLength; i++) {
-          sum += dataArray[i];
+          total += dataArray[i];
         }
-        const average = sum / bufferLength;
+        const average = total / bufferLength;
         // 볼륨 값을 0~1 사이로 정규화 (VibeEqualizer 용)
         const normalizedVolume = Math.min(1, average / 128);
         setVolume(normalizedVolume);
@@ -61,6 +65,12 @@ export const DeviceCheck = ({ onReady }: DeviceCheckProps) => {
         if (average > 10 && !isReadyTriggered) {
           isReadyTriggered = true;
           onReady(true);
+          onStatusChange({
+            mic: true,
+            speaker: true, // 스피커는 기본적으로 true로 간주 (오디오 컨텍스트 활성화됨)
+            camera: false, // 카메라는 현재 미사용
+            env: true,
+          });
         }
 
         animationFrameRef.current = requestAnimationFrame(updateVolume);
@@ -68,7 +78,7 @@ export const DeviceCheck = ({ onReady }: DeviceCheckProps) => {
 
       updateVolume();
     },
-    [onReady],
+    [onReady, onStatusChange],
   );
 
   useEffect(() => {

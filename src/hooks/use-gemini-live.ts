@@ -44,13 +44,14 @@ export function useGeminiLive() {
       setActiveUserText("");
       setTranscript((prev) => {
         const last = prev[prev.length - 1];
+        const timestamp = new Date().toISOString();
         if (last && last.role === "user") {
           return [
             ...prev.slice(0, -1),
-            { role: "user", text: last.text + "\n" + textToCommit },
+            { ...last, text: last.text + "\n" + textToCommit, timestamp },
           ];
         }
-        return [...prev, { role: "user", text: textToCommit }];
+        return [...prev, { role: "user", text: textToCommit, timestamp }];
       });
     }
   };
@@ -62,13 +63,14 @@ export function useGeminiLive() {
       setActiveAiText("");
       setTranscript((prev) => {
         const last = prev[prev.length - 1];
+        const timestamp = new Date().toISOString();
         if (last && last.role === "ai") {
           return [
             ...prev.slice(0, -1),
-            { role: "ai", text: last.text + "\n" + textToCommit },
+            { ...last, text: last.text + "\n" + textToCommit, timestamp },
           ];
         }
-        return [...prev, { role: "ai", text: textToCommit }];
+        return [...prev, { role: "ai", text: textToCommit, timestamp }];
       });
     }
   };
