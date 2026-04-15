@@ -12,6 +12,7 @@
 
 ## 2. 상세 기술 스택 및 패키지 명세 (Dependency Guide)
 
+
 | 패키지명                  | 버전      | 용도 및 핵심 설명                                                  |
 | --------------------- | ------- | ----------------------------------------------------------- |
 | **next**              | 16.2.2  | React 19을 지원하는 최신 App Router 프레임워크. SSR 및 API Route 활용.     |
@@ -21,6 +22,7 @@
 | **tailwind-variants** | 3.2.2   | (기존 clsx/tw-merge 대체) 조건부 스타일링을 위한 타입 안정성 확보 및 성능 최적화.      |
 | **drizzle-orm / kit** | 0.45.2+ | SQLite DB와의 상호작용을 위한 차세대 TypeScript ORM. 스키마 관리와 마이그레이션 전담. |
 | **lucide-react**      | 1.8.0   | 프로젝트 전반에 사용되는 고해상도 SVG 아이콘 라이브러리.                           |
+
 
 ---
 
@@ -58,7 +60,7 @@
 export const users = sqliteTable("users", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),                 // 지원자 이름
-  phoneNumber: text("phone_number").notNull().unique(), // 고유 식별값 (연락처)
+  phoneNumber: text("phone_number").notNull(),  // 연락처 (중복 등록 허용 - 매번 신규 userId 발급)
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
 });
 
@@ -66,15 +68,45 @@ export const users = sqliteTable("users", {
 export const interviewResults = sqliteTable("interview_results", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   userId: integer("user_id").references(() => users.id), // users 테이블과 외래키 연결
-  
-  // 대화 로그: Array<{role: 'ai'|'user', text: string, timestamp: string}> 형태의 JSON
-  transcript: text("transcript").notNull(), 
-  
+
+  // 장치 점검 결과: { mic: boolean, speaker: boolean, camera: boolean, env: boolean } JSON
+  deviceCheck: text("device_check").notNull(),
+
+  // 대화 로그: Array<{role: 'ai'|'user', text: string, timestamp: string}> 형태의 JSON 문자열
+  transcript: text("transcript").notNull(),
+
+  startTime: integer("start_time", { mode: "timestamp" }), // 면접 시작 시각
+  endTime: integer("end_time", { mode: "timestamp" }),     // 면접 종료 시각
+
   evaluation: text("evaluation"), // AI가 분석한 상세 피드백 내용 (7단계용)
   score: integer("score"),        // AI가 부여한 종합 점수 (0-100) (7단계용)
-  
+
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
 });
+```
+
+### **4.2 ERD (Entity Relationship Diagram)**
+
+```mermaid
+erDiagram
+    USERS ||--o{ INTERVIEW_RESULTS : "conducts"
+    USERS {
+        integer id PK "Auto Increment"
+        string name "Candidate Name"
+        string phone_number "Contact Info"
+        timestamp created_at "Registration Time"
+    }
+    INTERVIEW_RESULTS {
+        integer id PK "Auto Increment"
+        integer user_id FK "References users.id"
+        json device_check "mic, speaker, camera, env"
+        json transcript "Array of {role, text, timestamp}"
+        timestamp start_time "Interview Start"
+        timestamp end_time "Interview End"
+        string evaluation "AI Feedback"
+        integer score "0-100"
+        timestamp created_at "Session Created At"
+    }
 ```
 
 ---
@@ -185,10 +217,8 @@ export const interviewResults = sqliteTable("interview_results", {
 
 - **Flexbox 레이아웃 격리 (Isolation)**:
   - 컨텐츠가 넘칠 때 부모 레이아웃이 밀려나는 문제는 자식 요소에 `min-h-0`이 누락되었기 때문입니다. "스크롤이 필요한 모든 영역은 부모로부터 높이 제약을 받아야 한다"는 원칙을 UI 구성 시 최우선으로 검토하십시오.
-
 - **컴포넌트 캡슐화 경계 확인**:
   - `VibeCard` 등 패딩이 포함된 컴포넌트는 레이아웃 제어를 방해할 수 있습니다. UI 뼈대를 잡을 때는 컴포넌트 기본 패딩을 무조건 신뢰하지 말고, 필요시 `!p-0`을 적용하거나 직접 정의한 `div` 구조를 사용하여 제어권을 확보하십시오.
-
 - **반복 실수 방지 루틴**:
   - UI 수정 직후 브라우저의 '개발자 도구(Inspect)'를 사용하여 의도치 않은 패딩/마진이 레이아웃을 밀어내고 있는지 시각적으로 확인하십시오.
   - 수정 사항은 즉시 `docs/CHANGELOG.md` 및 `PRD.md`에 기록하여 히스토리를 유지하십시오.
@@ -234,23 +264,43 @@ export const interviewResults = sqliteTable("interview_results", {
   - **저채도 유지**: 버튼을 완전 검은색으로 쓰면 눈이 쉽게 피로해짐. `zinc-100/200` 기반의 그레이톤으로 피로도를 낮추고 고급스러운 느낌 강조.
   - **디자인 이질감 제거**: 단계별로 넘어갈 때 헤더의 위치나 버튼의 톤이 바뀌지 않도록 **PRD 섹션 6**의 가이드를 엄격히 준수.
 
-### **[진행 예정] 6단계: 데이터 고도화 및 Drizzle 전환 (상세 계획)**
+### **[진행 중] 6단계: 데이터 고도화 및 Drizzle 전환 (상세 계획)**
 
-**목표**: 지원자 식별부터 면접 종료 후 데이터 영구 보관까지의 전체 파이프라인 구축.
+**목표**: 지원자 식별부터 면접 종료 후 데이터 영구 보관까지의 전체 데이터 생명주기(Data Lifecycle) 구축.
 
 - **스키마 고도화 (Refining Schema)**:
-  - `src/lib/db/schema.ts` 수정: `users` 테이블에 `name` 필드 추가, `interviewResults`에 `evaluation` 필드 추가.
-  - `drizzle-kit push`를 통해 SQLite DB 구조 업데이트.
-
-- **지원자 등록/조회 API 구현**:
-  - `POST /api/users`: 키패드로 입력받은 이름과 전화번호를 기반으로 신규 등록하거나 기존 ID를 반환하는 로직 구현.
-
-- **면접 데이터 저장 로직**:
-  - `useGeminiLive` 훅의 `transcript` 상태(대화 목록)를 JSON 문자열로 변환하는 유틸리티 작성.
-  - 면접 종료(`onEnd`) 시점에 `POST /api/interviews/save`를 호출하여 전체 대화 내역 저장.
-
-- **Step 7 대비 설계**:
-  - 저장 시 `score`와 `evaluation`은 우선 `null`로 저장하되, 7단계에서 동일한 `id`의 레코드를 `UPDATE` 할 수 있도록 설계.
+  - `users`: 키패드로 입력받은 이름(`name`)과 전화번호(`phoneNumber`)를 기반으로 지원자 고유 식별.
+  - `interview_results`:
+    - `userId`: 지원자 테이블(`users`)과의 외래키 연결.
+    - `deviceCheck`: 마이크 확인 결과 및 4가지 환경 체크사항(`mic`, `speaker`, `camera`, `env`)을 JSON 객체로 저장.
+    - `startTime` / `endTime`: 면접의 실제 시작 및 종료 시점을 기록하여 소요 시간 측정 및 세션 관리.
+    - `transcript`: 실시간 대화 로그. `Array<{ role: 'ai'|'user', text: string, timestamp: string }>` 구조의 JSON 문자열로 저장. (누가, 언제, 무엇을 말했는지 한 쌍으로 구성)
+- **화면별 데이터 연동 흐름 (Data Integration Flow)**:
+  - **[EntryScreen] 등록 및 키 획득**:
+    - `등록하기` 클릭 시 `POST /api/users` 호출.
+    - 이름과 전화번호를 기반으로 신규 등록으로 처리하고 고유 키값(`userId`)을 반환받아 세션 키로 활용.
+  - **[PrepScreen] 환경 설정 저장**:
+    - 장치 점검 및 4가지 체크사항 완료 시 `POST /api/interviews/init` 호출.
+    - `userId`와 연결된 새로운 면접 세션 레코드를 생성하고 점검 결과를 저장한 뒤 세션 키값(`interviewId`)을 확보.
+  - **[InterviewScreen] 진행 및 로그 업데이트**:
+    - **시작/종료 시점**: 면접 시작(`connect`) 시 `startTime`, 종료(`disconnect`) 시 `endTime`을 각각 해당 `interviewId` 레코드에 업데이트.
+    - **실시간 대화 기록**: `useGeminiLive`의 대화 상태(`transcript`)를 JSON 데이터로 변환하여 실시간 또는 면접 종료 시점에 해당 `interviewId`의 `transcript` 필드에 업데이트.
+- **데이터 처리 원칙**:
+  - `userId`와 `interviewId`를 최상위 상태로 관리하여 화면 간 이동 시에도 데이터 일관성을 유지.
+  - 모든 대화 로그는 시간순(`timestamp`)으로 정렬되어 차후 AI 종합 평가(7단계)의 분석 기초 데이터로 활용됨.
+- **구현 계획 (Implementation Strategy)**:
+  - **세션 및 대화 복구**: `localStorage`를 활용하여 `currentStep`, `userId`, `interviewId`, `transcript`를 실시간 동기화. 새로고침 시에도 이전 단계를 즉시 복구하여 면접 연속성 보장.
+  - **실시간 로컬 백업**: 대화 발생 시마다 `localStorage`에 임시 로그를 백업하여 브라우저 종료나 예기치 못한 에러로부터 대화 내역 보호.
+  - **최종 일괄 저장**: 면접 종료(`handleFinish`) 액션 시 `startTime`, `endTime`, 최종 `transcript`를 한꺼번에 DB에 저장하여 시스템 부하를 최소화하고 데이터 정합성 확보.
+  - **예외 처리 및 정리**: 저장 실패 시 사용자에게 알림 및 재시도 버튼 제공. 저장 성공 시 `localStorage`의 모든 임시 세션 데이터를 즉시 삭제하여 보안 및 데이터 결합도 해소.
+- **모듈화된 아키텍처 설계 (Modular Architecture Design)**:
+  - **관심사 분리**: 차후 독립적인 백엔드 서버로의 분리가 용이하도록 비즈니스 로직을 프론트엔드 UI와 물리적으로 격리하여 설계.
+  - **서비스 레이어(`src/services/`)**: 모든 DB CRUD 및 핵심 비즈니스 로직은 별도의 서비스 폴더 내에 순수 함수 형태로 작성하여 프레임워크 이식성 극대화.
+  - **API 핸들러(`src/app/api/`)**: 서비스 레이어를 호출하여 HTTP 요청/응답을 처리하는 최소한의 인터페이스 역할만 수행.
+- **API 목록 및 상세 기능 설계 (API Specification)**:
+  - **지원자 등록 및 식별 (`POST /api/users`)**: 키패드로 입력받은 정보를 기반으로 유저를 조회하거나 신규 등록하고 고유 `userId`를 반환.
+  - **면접 세션 초기화 (`POST /api/interviews/init`)**: 새로운 면접 세션(Row)을 생성하고, 장치 점검 4항목 및 환경 데이터를 저장한 뒤 `interviewId`를 반환.
+  - **로그 및 상태 업데이트 (`PATCH /api/interviews/[id]`)**: 면접 시작/종료 시각을 기록하고, 실시간 대화 로그(`transcript`)를 '누가, 언제, 무엇을' 구조의 JSON 데이터로 업데이트.
 
 ### **[예정] 7단계: AI 종합 평가 및 피드백 생성**
 
@@ -276,4 +326,4 @@ export const interviewResults = sqliteTable("interview_results", {
   - 상단(Header), 중앙(Main), 하단(Footer)의 역할과 스타일 가이드 정의.
   - `InterviewScreen`의 성공적인 레이아웃 형식을 프로젝트 표준으로 격상.
 - **Verification**: 현재 `interview-screen.tsx`의 구조와 일치하며, 향후 개발될 결과 화면 등의 가이드라인으로 적합함 확인.
-  
+
