@@ -3,15 +3,33 @@
 import { motion } from "motion/react";
 import { tv } from "tailwind-variants";
 
-const visualizerStyles = tv({
+export const visualizerStyles = tv({
   slots: {
     eqContainer:
-      "flex items-center justify-center h-32 w-15 px-2 border border-zinc-100 rounded-2xl bg-white/80 shadow-sm",
-    bar: "w-10 rounded-2xl bg-zinc-900 transition-colors",
+      "flex items-center justify-center h-48 w-24 px-2 border border-zinc-100 rounded-3xl bg-white/80 shadow-sm",
+    bar: "w-16 rounded-3xl bg-zinc-900 transition-colors",
+    hEqContainer:
+      "flex items-center justify-center w-full h-12 px-4 border border-zinc-100 rounded-2xl bg-white/80 shadow-sm",
+    hBar: "h-4 rounded-full bg-zinc-900 transition-colors",
     pulseContainer:
-      "relative w-32 h-32 flex items-center justify-center overflow-visible",
+      "relative flex items-center justify-center overflow-visible",
     ripple: "absolute rounded-full border border-zinc-300 z-0",
-    core: "w-10 h-10 rounded-full bg-zinc-900 shadow-lg z-10",
+    core: "rounded-full bg-zinc-900 shadow-lg z-10 flex items-center justify-center",
+  },
+  variants: {
+    size: {
+      standard: {
+        pulseContainer: "w-32 h-32",
+        core: "w-10 h-10",
+      },
+      compact: {
+        pulseContainer: "w-20 h-20",
+        core: "w-8 h-8",
+      },
+    },
+  },
+  defaultVariants: {
+    size: "standard",
   },
 });
 
@@ -38,33 +56,62 @@ export const VibeEqualizer = ({ volume = 0 }: { volume?: number }) => {
     </div>
   );
 };
+
+export const VibeHorizontalEqualizer = ({ volume = 0 }: { volume?: number }) => {
+  const { hEqContainer, hBar } = visualizerStyles();
+  // 최소 너비 5%, 최대 95% 사이에서 볼륨에 반응 (가로형)
+  const effectiveWidth = 5 + volume * 90;
+
+  return (
+    <div className={hEqContainer()}>
+      <motion.div
+        className={hBar()}
+        animate={{
+          width: `${effectiveWidth}%`,
+          opacity: 0.8 + volume * 0.2,
+        }}
+        transition={{
+          type: "spring",
+          stiffness: 400,
+          damping: 25,
+          mass: 0.8,
+        }}
+      />
+    </div>
+  );
+};
 import { Mic } from "lucide-react";
 
 export const VibeVoicePulse = ({
   volume = 0,
   active = false,
   autoPulse = false,
+  size = "standard",
 }: {
   volume?: number;
   active?: boolean;
   autoPulse?: boolean;
+  size?: "standard" | "compact";
 }) => {
-  const { pulseContainer, ripple, core } = visualizerStyles();
+  const { pulseContainer, ripple, core } = visualizerStyles({ size });
+  const rippleSize = size === "standard" ? 80 : 50;
+  const iconSize = size === "standard" ? 20 : 16;
+
   return (
     <div className={pulseContainer()}>
-      {/* 파동 레이어: 아이콘 외부로 퍼지되 128px 안에서 제한 */}
+      {/* 파동 레이어 */}
       {active &&
         [0, 1, 2].map((i) => (
           <motion.div
             key={i}
             className={ripple()}
             style={{
-              width: "80px",
-              height: "80px",
+              width: `${rippleSize}px`,
+              height: `${rippleSize}px`,
               left: "50%",
               top: "50%",
-              marginLeft: "-40px",
-              marginTop: "-40px",
+              marginLeft: `-${rippleSize / 2}px`,
+              marginTop: `-${rippleSize / 2}px`,
               zIndex: 0,
             }}
             animate={
@@ -94,16 +141,8 @@ export const VibeVoicePulse = ({
           />
         ))}
       {/* 중심부 아이콘 */}
-      <div
-        className={core()}
-        style={{
-          zIndex: 1,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Mic size={20} className="text-white" />
+      <div className={core()}>
+        <Mic size={iconSize} className="text-white" />
       </div>
     </div>
   );
