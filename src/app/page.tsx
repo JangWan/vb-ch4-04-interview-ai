@@ -21,41 +21,39 @@ interface SessionData {
 }
 
 export default function Home() {
-  const [step, setStep] = useState<Step>("hero");
+  const [session, setSession] = useState<SessionData>({
+    step: "hero",
+    userId: null,
+    interviewId: null,
+    userName: "지원자",
+  });
   const [currentPalette, setCurrentPalette] = useState<PaletteId>("minimal-gray");
-  const [userName, setUserName] = useState("지원자");
-  const [userId, setUserId] = useState<number | null>(null);
-  const [interviewId, setInterviewId] = useState<number | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
 
   // 로컬 스토리지에서 세션 복구
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        const data: SessionData = JSON.parse(saved);
-        setStep(data.step);
-        setUserId(data.userId);
-        setInterviewId(data.interviewId);
-        setUserName(data.userName);
-      } catch (e) {
-        console.error("Failed to restore session:", e);
+    
+    // 비동기 처리를 통해 Cascading Render 경고를 해결하고
+    // 초기 하이드레이션 이후 상태를 업데이트합니다.
+    Promise.resolve().then(() => {
+      if (saved) {
+        try {
+          const data: SessionData = JSON.parse(saved);
+          setSession(data);
+        } catch (e) {
+          console.error("Failed to restore session:", e);
+        }
       }
-    }
-    setIsHydrated(true);
+      setIsHydrated(true);
+    });
   }, []);
 
   // 세션 상태 변경 시 로컬 스토리지 업데이트
   useEffect(() => {
     if (!isHydrated) return;
-    const data: SessionData = {
-      step,
-      userId,
-      interviewId,
-      userName,
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }, [step, userId, interviewId, userName, isHydrated]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+  }, [session, isHydrated]);
 
   const palettes = [
     { id: "trust-blue", label: "Trust Blue", color: "bg-blue-600", description: "신뢰와 안정을 주는 대기업 스타일" },
@@ -68,7 +66,16 @@ export default function Home() {
   const handleFinish = () => {
     // 면접 종료 시 세션 초기화
     localStorage.removeItem(STORAGE_KEY);
-    setStep("result");
+    setSession({
+      step: "result",
+      userId: null,
+      interviewId: null,
+      userName: "지원자",
+    });
+  };
+
+  const updateSession = (data: Partial<SessionData>) => {
+    setSession((prev) => ({ ...prev, ...data }));
   };
 
   if (!isHydrated) return null;
@@ -76,7 +83,7 @@ export default function Home() {
   return (
     <div className="relative min-h-screen bg-zinc-50 dark:bg-zinc-950 transition-colors duration-700">
       <AnimatePresence>
-        {step === "hero" && (
+        {session.step === "hero" && (
           <motion.nav
             initial={{ y: -100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -110,54 +117,51 @@ export default function Home() {
 
       <main className="relative overflow-hidden min-h-screen flex items-center justify-center">
         <AnimatePresence mode="wait">
-          {step === "hero" && (
+          {session.step === "hero" && (
             <motion.div key="hero" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.5 }} className="w-full">
-              <WaveHero palette={currentPalette} onStart={() => setStep("entry")} />
+              <WaveHero palette={currentPalette} onStart={() => updateSession({ step: "entry" })} />
             </motion.div>
           )}
 
-          {step === "entry" && (
+          {session.step === "entry" && (
             <motion.div key="entry" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.05 }} transition={{ duration: 0.5 }} className="w-full">
               <EntryScreen
                 onNext={(id, name) => {
-                  setUserId(id);
-                  setUserName(name);
-                  setStep("prep");
+                  updateSession({ step: "prep", userId: id, userName: name });
                 }}
-                onBack={() => setStep("hero")}
+                onBack={() => updateSession({ step: "hero" })}
               />
             </motion.div>
           )}
 
-          {step === "prep" && (
+          {session.step === "prep" && (
             <motion.div key="prep" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.05 }} transition={{ duration: 0.5 }} className="w-full">
               <PrepScreen 
-                userId={userId!}
+                userId={session.userId!}
                 onStart={(id) => {
-                  setInterviewId(id);
-                  setStep("interview");
+                  updateSession({ step: "interview", interviewId: id });
                 }} 
-                onBack={() => setStep("entry")}
+                onBack={() => updateSession({ step: "entry" })}
               />
             </motion.div>
           )}
 
-          {step === "interview" && (
+          {session.step === "interview" && (
             <motion.div key="interview" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full">
               <InterviewScreen 
-                userName={userName} 
-                interviewId={interviewId!}
+                userName={session.userName} 
+                interviewId={session.interviewId!}
                 onEnd={handleFinish} 
-                onBack={() => setStep("prep")}
+                onBack={() => updateSession({ step: "prep" })}
               />
             </motion.div>
           )}
 
-          {step === "result" && (
+          {session.step === "result" && (
             <motion.div key="result" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="w-full h-full flex flex-col items-center justify-center p-8">
                <h1 className="text-4xl font-black tracking-tighter uppercase">면접이 종료되었습니다</h1>
                <p className="text-zinc-500 mt-4">수고하셨습니다. 결과 분석은 다음 단계에서 제공될 예정입니다.</p>
-               <VibeButton variant="primary" size="lg" className="mt-8" onClick={() => setStep("hero")}>메인으로 돌아가기</VibeButton>
+               <VibeButton variant="primary" size="lg" className="mt-8" onClick={() => updateSession({ step: "hero" })}>메인으로 돌아가기</VibeButton>
             </motion.div>
           )}
         </AnimatePresence>

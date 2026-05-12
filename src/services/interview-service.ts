@@ -42,7 +42,7 @@ export const InterviewService = {
     }
   ) {
     try {
-      const updateData: any = {};
+      const updateData: Partial<typeof interviewResults.$inferInsert> = {};
       
       if (data.transcript) {
         updateData.transcript = JSON.stringify(data.transcript);
